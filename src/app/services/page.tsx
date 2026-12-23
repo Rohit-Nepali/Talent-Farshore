@@ -24,7 +24,7 @@ export default function ServicesPage() {
         <ButtonLink href="/how-it-works" variant="ghost">See how it works</ButtonLink>
       </PageHero>
       <Services standalone />
-      <Problems />
+      {/* <Problems /> */}
       <WorkStory />
     </>
   );
