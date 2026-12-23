@@ -1,0 +1,205 @@
+.hero {
+  /* Lowers the copy and buttons; the panel's margin gives the same amount back, so nothing else moves. */
+  --copy-drop: 28px;
+  position: relative;
+  background: var(--navy);
+  color: #fff;
+  text-align: center;
+  padding: calc(112px + var(--copy-drop)) 0 clamp(24px, 2.5vw, 40px);
+}
+.hero-backdrop,
+.hero-dots {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.hero-backdrop {
+  overflow: hidden;
+}
+.hero-blob {
+  position: absolute;
+  border-radius: 90px;
+  transform: skewX(32deg);
+  animation: drift 11s ease-in-out infinite alternate;
+}
+.hero-shape {
+  position: absolute;
+  width: clamp(70px, 13vw, 210px);
+  top: 110px;
+  transition: translate 0.5s ease-out;
+  animation: enter 1.2s 1s both;
+}
+.hero-shape path {
+  animation: shape-rise 1.2s var(--ease-rise) 1s both;
+}
+.hero-shape path:nth-child(2) {
+  animation-delay: 1.15s;
+}
+.hero-shape path:nth-child(3) {
+  animation-delay: 1.3s;
+}
+.hero-shape-left {
+  left: 1%;
+}
+.hero-shape-right {
+  right: 1%;
+}
+
+.hero .wrap {
+  position: relative;
+}
+.hero-eyebrow {
+  color: #b8cde0;
+}
+.hero h1 {
+  font-size: clamp(36px, 6.4vw, 76px);
+}
+.hero h1 > span {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 6px;
+}
+.hero h1 b {
+  display: block;
+  animation: rise 0.9s var(--ease-rise) var(--delay) both;
+}
+.hero h1 > span + span b {
+  color: var(--blue-light);
+}
+.hero-underline {
+  width: 190px;
+  height: 5px;
+  margin: 4px auto 0;
+  background: var(--green);
+  transform-origin: left;
+  animation: underline 0.8s 2s both;
+}
+.hero-lead {
+  margin: 18px auto 26px;
+  max-width: 560px;
+}
+.hero-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* ---------- "Three ways" panel, half outside the hero ---------- */
+.ways {
+  position: relative;
+  z-index: 2;
+  translate: 0 50%;
+  max-width: 880px;
+  margin: calc(28px - var(--copy-drop)) auto 0;
+  padding: 24px;
+  background: #fff;
+  color: var(--ink);
+  border-radius: 4px;
+  box-shadow: 0 24px 60px #0c192b33;
+}
+.ways-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  position: relative;
+  margin: 18px;
+}
+.ways-line {
+  position: absolute;
+  top: 23px;
+  left: 16.6%;
+  right: 16.6%;
+  border-top: 2px dashed var(--mint);
+}
+.ways-line b {
+  position: absolute;
+  top: -6px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: var(--blue);
+  animation: ways-hop var(--loop-ways) ease-in-out infinite;
+}
+.way {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: enter 0.7s var(--delay) backwards;
+}
+.way:hover,
+.way:focus-visible {
+  transform: translateY(-5px);
+}
+.way-icon {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 10px;
+  animation: ways-wake var(--loop-ways) var(--wake-delay) infinite both;
+}
+.way-icon svg * {
+  transform-box: view-box;
+  transform-origin: center;
+}
+.way-recruitment svg {
+  animation: icon-seek var(--loop-ways) infinite;
+}
+.way-augmentation svg path {
+  animation: icon-draw var(--loop-ways) infinite both;
+}
+.way-development svg {
+  animation: icon-open var(--loop-ways) 4s infinite;
+}
+
+/* Keeps the side shapes clear of the headline. */
+@media (max-width: 1400px) and (min-width: 801px) {
+  .hero h1 {
+    font-size: 5.2vw;
+  }
+  .hero-shape {
+    width: 9vw;
+  }
+}
+@media (max-width: 800px) {
+  /* The panel sits inside the hero here, so there is no spare room below the buttons. */
+  .hero {
+    --copy-drop: 0px;
+    padding-bottom: clamp(40px, 6vw, 48px);
+  }
+  .hero-shape {
+    display: none;
+  }
+  .ways {
+    translate: none;
+  }
+}
+@media (max-width: 560px) {
+  .ways {
+    padding: 20px;
+  }
+  .ways-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .ways-line {
+    display: none;
+  }
+  .way {
+    position: relative;
+    min-height: 48px;
+    padding-left: 64px;
+    text-align: left;
+  }
+  .way-icon {
+    position: absolute;
+    top: 2px;
+    left: 0;
+    margin: 0;
+  }
+}

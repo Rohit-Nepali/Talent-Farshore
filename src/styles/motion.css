@@ -1,0 +1,126 @@
+/* ==========================================================================
+   MOTION: every easing, loop length and keyframe from the prototype.
+   Scroll-driven timing (progress ranges, easing factors) is in src/lib/motion.ts.
+   ========================================================================== */
+:root {
+  --ease-wipe: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-rise: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-fan: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-loop: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --loop-ways: 6s; /* hero "three ways": 2s per item */
+  --loop-service: 6s; /* recruitment and augmentation illustrations */
+  --loop-product: 9s; /* product development: 3 scenes of 3s */
+  --loop-route: 13s; /* company map: question, reply, result */
+  --loop-marquee: 30s;
+  --case-duration: 7s; /* autoplay time per case study */
+}
+
+/* ---------- Page load ---------- */
+@keyframes wipe-up { to { transform: translateY(-101%); visibility: hidden; } }
+@keyframes enter { from { opacity: 0; transform: translateY(24px); } }
+@keyframes rise { from { transform: translateY(115%); } }
+@keyframes underline { from { transform: scaleX(0); } }
+@keyframes mark-fan { from { opacity: 0; transform: rotate(-40deg) scale(0.7); } }
+
+/* ---------- Hero ---------- */
+@keyframes drift { to { translate: var(--x) var(--y); rotate: 8deg; } }
+@keyframes shape-rise { from { opacity: 0; transform: translateY(260px); } }
+@keyframes ways-hop {
+  0% { left: 0; opacity: 0; }
+  5%, 27% { left: 0; opacity: 1; }
+  36%, 60% { left: 50%; }
+  69%, 93% { left: 100%; opacity: 1; }
+  100% { left: 100%; opacity: 0; }
+}
+@keyframes ways-wake {
+  0%, 34%, 100% { transform: none; box-shadow: 0 0 0 0 #00bfe300; }
+  5% { transform: translateY(-8px) scale(1.12); box-shadow: 0 0 0 0 #00bfe399; }
+  24% { transform: translateY(-8px) scale(1.12); box-shadow: 0 0 0 14px #00bfe300; }
+}
+@keyframes icon-seek {
+  0%, 34%, 100% { translate: 0; }
+  8% { translate: -4px -3px; }
+  16% { translate: 4px -1px; }
+  24% { translate: 0 3px; }
+}
+@keyframes icon-draw {
+  0% { stroke-dasharray: 60; stroke-dashoffset: 60; }
+  18%, 100% { stroke-dasharray: 60; stroke-dashoffset: 0; }
+}
+@keyframes icon-open { 0%, 34%, 100% { scale: 1; } 8%, 24% { scale: 1.3 1; } 16% { scale: 0.8 1; } }
+
+/* ---------- Clients ---------- */
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+/* ---------- Service illustrations ---------- */
+@keyframes sv-row { 0% { transform: translateX(240px); } 40%, 100% { transform: none; } }
+@keyframes sv-dim { 0%, 42%, 94%, 100% { opacity: 1; } 52%, 86% { opacity: 0.3; } }
+@keyframes sv-pick { 0%, 42%, 94%, 100% { transform: none; } 52%, 86% { transform: translateY(-14px); } }
+@keyframes sv-ok { 0%, 50%, 94%, 100% { opacity: 0; transform: scale(0.3); } 60%, 86% { opacity: 1; transform: none; } }
+@keyframes sv-join {
+  0%, 10% { transform: translateX(60px); opacity: 0; }
+  40%, 90% { transform: none; opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes sv-line { 0%, 40% { stroke-dashoffset: 1; } 58%, 92% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 1; } }
+@keyframes sv-ring { 0%, 40% { opacity: 0; } 44% { opacity: 1; } 70%, 100% { opacity: 0; transform: scale(1.7); } }
+@keyframes sv-bar { 0%, 45% { transform: scaleX(0); } 65%, 92% { transform: none; } 100% { transform: scaleX(0); } }
+@keyframes sv-pill { 0% { opacity: 0; transform: translateX(30px); } 12%, 90% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes sv-scene { 0% { opacity: 0; } 4%, 30% { opacity: 1; } 34%, 100% { opacity: 0; } }
+@keyframes sv-scene-draw { 0% { stroke-dashoffset: 1; } 16%, 100% { stroke-dashoffset: 0; } }
+
+/* ---------- Company: promises ---------- */
+@keyframes ps-flow { to { stroke-dashoffset: -66; } }
+@keyframes ps-meet { 0%, 100% { transform: translateX(var(--offset)) rotate(var(--angle)); } 24%, 78% { transform: none; } }
+@keyframes ps-link { 0%, 14%, 96%, 100% { transform: scale(0.45) rotate(-40deg); opacity: 0; } 24% { transform: scale(1.12); } 31%, 81% { transform: none; opacity: 1; } }
+@keyframes ps-tick { 0%, 10%, 89%, 100% { transform: scale(0); } 15% { transform: scale(1.14); } 20%, 82% { transform: none; } }
+@keyframes ps-pointer {
+  0%, 100% { transform: translate(40px, 34px); opacity: 0; }
+  9%, 13% { transform: none; opacity: 1; }
+  19%, 23% { transform: translateY(40px); }
+  29%, 34% { transform: translateY(80px); opacity: 1; }
+  46%, 99% { transform: translate(32px, 94px); opacity: 0; }
+}
+@keyframes ps-member { 0%, 5%, 91%, 100% { transform: translateY(-10px) scale(0.82); opacity: 0.28; } 16% { transform: translateY(2px) scale(1.04); opacity: 1; } 21%, 76% { transform: none; opacity: 1; } }
+
+/* ---------- Company: team and map ---------- */
+@keyframes team-float { from { translate: 0 -6px; } to { translate: 0 6px; } }
+@keyframes route-comet {
+  0%, 6% { stroke-dashoffset: 0.07; opacity: 0; }
+  9%, 25% { opacity: 1; }
+  28%, 58% { stroke-dashoffset: -1; opacity: 0; }
+  61%, 77% { opacity: 1; }
+  80%, 100% { stroke-dashoffset: 0.07; opacity: 0; }
+}
+@keyframes route-reply { 0%, 27% { opacity: 0; transform: translateY(6px); } 31%, 96% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes route-progress { 0%, 32% { transform: scaleX(0); } 56%, 100% { transform: none; } }
+@keyframes route-done { 0%, 79% { opacity: 0; } 82%, 97% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ---------- Hiring steps ---------- */
+@keyframes step-text { from { opacity: 0; translate: 0 20px; } }
+
+/* ---------- Shared hours ---------- */
+@keyframes hours-fade { from { opacity: 0; } }
+
+/* ---------- Case studies ---------- */
+@keyframes case-fill { to { transform: none; } }
+
+/* ---------- Shared entrance helpers ---------- */
+.enter { animation: enter 0.8s ease-out both; animation-delay: var(--delay, 0s); }
+
+.reveal { opacity: 0; translate: 0 40px; transition: 0.8s; transition-delay: var(--delay, 0s); }
+.reveal.is-in { opacity: 1; translate: 0; }
+
+.wipe {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  animation: wipe-up 0.9s var(--ease-wipe) var(--delay) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+  .wipe { display: none; }
+  .reveal { opacity: 1; translate: 0; }
+}

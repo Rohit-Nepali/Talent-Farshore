@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="40" viewBox="0 0 180 40" fill="none" role="img" aria-label="VellumGrid logo">
+  <path d="M10 10H27V15.5H15.5V28H10V10Z" fill="#0B192B"/>
+  <rect x="20" y="20" width="7" height="7" fill="#0B192B"/>
+  <text x="38" y="26.5" fill="#0B192B" font-family="Figtree, Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="19" font-weight="600" letter-spacing="-0.025em">VellumGrid</text>
+</svg>

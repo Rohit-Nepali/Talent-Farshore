@@ -1,0 +1,49 @@
+/* 100vh on screen + 85vh of scroll for each of the 5 steps. */
+.hiring { height: 550vh; padding: 0; }
+.hiring-stick { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-top: 70px; }
+.hiring h2 { margin-bottom: 8px; }
+.hiring-intro { color: var(--muted); text-align: center; max-width: 620px; margin: 0 auto 24px; }
+
+.hiring-rail { position: relative; display: flex; justify-content: space-between; width: min(780px, 100%); margin: 0 auto clamp(28px, 7vh, 72px); }
+.hiring-rail::before, .hiring-rail i { content: ""; position: absolute; left: 0; right: 0; top: 19px; height: 3px; background: var(--line); }
+.hiring-rail i { background: var(--blue); transform-origin: left; }
+.hiring-rail button {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: #fff;
+  font: 700 13px var(--font);
+  color: var(--muted);
+  cursor: pointer;
+  transition: 0.3s;
+}
+.hiring-rail .is-done { border-color: var(--blue); color: var(--blue); }
+.hiring-rail .is-now { background: var(--blue); border-color: var(--blue); color: #fff; scale: 1.2; }
+
+.hiring-body { display: grid; grid-template-columns: 1fr 1.3fr; gap: 32px; align-items: center; }
+.hiring-text { animation: step-text 0.4s linear; }
+.hiring-body h3 { font-size: clamp(24px, 3vw, 36px); margin-bottom: 12px; }
+.hiring-tag { display: inline-block; margin-top: 16px; background: var(--surface); color: var(--blue); padding: 4px 12px; font-weight: 700; font-size: 14px; }
+.hiring-art { width: 100%; max-height: 46vh; overflow: visible; font: 700 13px var(--font); }
+
+@media (max-width: 800px) {
+  .hiring-body { grid-template-columns: 1fr; gap: 12px; }
+  .hiring-intro { display: none; }
+  .hiring-art { max-height: 32vh; }
+}
+@media (max-width: 800px) {
+  .hiring h2 { margin-bottom: 24px; }
+}
+/* Phones held sideways. */
+@media (max-height: 560px) {
+  .hiring h2 { font-size: 22px; margin-bottom: 12px; }
+  .hiring h2 br, .hiring-intro { display: none; }
+  .hiring-rail { margin-bottom: 16px; }
+  .hiring-body { grid-template-columns: 1.3fr 1fr; gap: 24px; }
+  .hiring-body h3 { font-size: 20px; margin-bottom: 6px; }
+  .hiring-body p { font-size: 15px; line-height: 1.45; }
+  .hiring-tag { margin-top: 8px; }
+  .hiring-art { max-height: 44vh; }
+}

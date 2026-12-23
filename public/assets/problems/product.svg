@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 176" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="t">
+  <title id="t">A product interface being built from its blueprint, delivered milestone by milestone</title>
+  <style>
+    .frame{fill:#0E2A44;stroke:#9CCFEE;stroke-opacity:.24;stroke-width:1}
+    .line{fill:none;stroke:#9CCFEE;stroke-opacity:.24;stroke-width:1}
+    .guide{fill:none;stroke:#9CCFEE;stroke-opacity:.3;stroke-width:.75;stroke-dasharray:3 4}
+    .text{fill:#9CCFEE;fill-opacity:.26}
+    .lead{fill:#E7F2FA;fill-opacity:.88}
+    .key{fill:#0F3A5F;stroke:#5FB0E0;stroke-width:1.5}
+    .key-line{fill:none;stroke:#5FB0E0;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+    .key-fill{fill:#2A93D1}
+  </style>
+  <!-- dimensions -->
+  <path class="line" d="M40 10 H250 M40 6 V14"/>
+  <path class="guide" d="M250 10 H400"/>
+  <path class="line" d="M400 6 V14"/>
+  <path class="guide" stroke-dasharray="none" d="M412 20 V150 M408 20 H416 M408 150 H416"/>
+  <!-- built half -->
+  <path class="frame" d="M250 20 H46 A6 6 0 0 0 40 26 V144 A6 6 0 0 0 46 150 H250 Z"/>
+  <path class="line" d="M40 36 H250 M100 36 V150"/>
+  <rect class="text" x="50" y="25" width="80" height="6" rx="3"/>
+  <rect class="lead" x="50" y="48" width="36" height="5" rx="2.5"/>
+  <rect class="text" x="50" y="60" width="30" height="5" rx="2.5"/>
+  <rect class="text" x="50" y="72" width="34" height="5" rx="2.5"/>
+  <rect class="text" x="50" y="84" width="26" height="5" rx="2.5"/>
+  <rect class="lead" x="112" y="46" width="72" height="7" rx="3.5"/>
+  <rect class="text" x="112" y="57" width="48" height="4" rx="2"/>
+  <rect class="line" x="112" y="68" width="128" height="52" rx="4"/>
+  <path class="line" d="M120 112 H232"/>
+  <path class="key-line" d="M120 106 L138 98 L156 101 L174 88 L192 91 L210 79 L230 74"/>
+  <rect class="text" x="112" y="128" width="100" height="5" rx="2.5"/>
+  <rect class="text" x="112" y="138" width="80" height="5" rx="2.5"/>
+  <!-- blueprint half -->
+  <path class="guide" d="M250 20 H394 A6 6 0 0 1 400 26 V144 A6 6 0 0 1 394 150 H250 M250 36 H400"/>
+  <rect class="guide" x="258" y="46" width="60" height="7" rx="3.5"/>
+  <rect class="guide" x="258" y="68" width="132" height="52" rx="4"/>
+  <path class="guide" d="M258 112 H382"/>
+  <rect class="guide" x="258" y="127" width="110" height="7" rx="3.5"/>
+  <rect class="guide" x="258" y="139" width="86" height="7" rx="3.5"/>
+  <!-- build line -->
+  <path class="key-line" d="M250 16 V154"/>
+  <rect class="key-fill" x="247" y="11" width="6" height="6" rx="1"/>
+  <rect class="key-fill" x="247" y="153" width="6" height="6" rx="1"/>
+  <!-- milestones -->
+  <path class="key-line" d="M44 166 H156 M164 166 H250"/>
+  <path class="guide" d="M250 166 H276 M284 166 H396"/>
+  <path class="key-fill" d="M40 162 L44 166 L40 170 L36 166 Z M160 162 L164 166 L160 170 L156 166 Z"/>
+  <path class="key-line" d="M280 162 L284 166 L280 170 L276 166 Z"/>
+  <path class="line" d="M400 162 L404 166 L400 170 L396 166 Z"/>
+</svg>

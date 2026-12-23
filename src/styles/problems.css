@@ -1,0 +1,45 @@
+.problems { display: grid; grid-template-columns: 1fr 1.15fr; gap: 48px; align-items: stretch; }
+.problem-tabs { display: grid; }
+.problem-tabs button {
+  padding: 18px 22px;
+  border: 0;
+  border-left: 3px solid var(--line);
+  background: none;
+  font: 500 19px/1.35 var(--font);
+  color: var(--muted);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.3s, color 0.3s, border-color 0.3s;
+}
+.problem-tabs button:hover { color: var(--ink); }
+.problem-tabs [aria-selected="true"] { border-color: var(--blue); background: var(--surface); color: var(--ink); }
+.problem-tabs small { display: block; margin-bottom: 4px; font-size: 14px; }
+.problem-tabs [aria-selected="true"] small { color: var(--blue); }
+
+.problem-panels { display: grid; border-radius: 4px; background: var(--navy); color: #fff; }
+.problem-panel {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 36px;
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 16px;
+  transition: opacity 0.3s, visibility 0.3s, translate 0.5s var(--ease-rise);
+}
+.problem-panel.is-active { visibility: visible; opacity: 1; translate: 0; }
+.problem-panel img { display: block; width: 100%; height: auto; margin-bottom: 8px; }
+.problem-panel h3 { font-size: clamp(22px, 2.2vw, 28px); }
+.problem-panel p { color: #b8cde0; }
+.problem-panel .btn { margin-top: auto; }
+.problem-panel .problem-quote { display: none; }
+
+@media (max-width: 900px) {
+  .problems { display: block; }
+  .problem-tabs { display: none; }
+  .problem-panels { gap: 20px; background: none; }
+  .problem-panel { grid-area: auto; padding: 24px; border-radius: 4px; background: var(--navy); visibility: visible; opacity: 1; translate: none; }
+  .problem-panel .problem-quote { display: block; font-size: 18px; font-weight: 700; color: var(--mint); }
+}

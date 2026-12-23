@@ -1,0 +1,79 @@
+.booking-card { min-width: 0; padding: 36px; background: var(--surface); border-radius: 4px; scroll-margin-top: 90px; }
+.booking-card h3 { margin-bottom: 6px; font-size: 26px; }
+.booking-card h3:focus { outline: none; }
+.booking-card [data-step]:not([hidden]) { animation: step-text 0.4s ease-out; }
+.booking-card a:not(.btn) { color: var(--blue); text-decoration: underline; }
+.text-button { font: 500 15px var(--font); color: var(--blue); background: none; border: 0; cursor: pointer; }
+.text-button:hover { text-decoration: underline; }
+.booking-card :is(button, a):focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+.booking-card .btn:disabled { color: #5d6f84; background: #dbe5ee; border-color: #dbe5ee; cursor: not-allowed; transform: none; }
+
+.booking-back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: -12px 0 12px; padding-right: 8px; font: 500 15px var(--font); color: var(--muted); background: none; border: 0; border-radius: 4px; cursor: pointer; }
+.booking-back:hover { color: var(--blue); }
+
+.booking-progress { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 28px; list-style: none; }
+.booking-progress li { padding-top: 8px; font-size: 14px; color: var(--muted); border-top: 3px solid #cbd8e5; transition: border-color 0.3s; }
+.booking-progress .is-reached { border-color: var(--blue); }
+.booking-progress [aria-current] { font-weight: 700; color: var(--ink); }
+
+/* ---------- Time ---------- */
+/* The height holds the space until the visitor's times are known. */
+.booking-picker { display: grid; grid-template-columns: 1.35fr 1fr; gap: 24px; min-height: 400px; margin: 22px 0; padding: 24px; background: #fff; border: 1px solid var(--line); border-radius: 4px; }
+.calendar-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.calendar-nav button { width: 40px; height: 40px; font: 400 24px/1 var(--font); color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 4px; cursor: pointer; }
+.calendar-nav button:disabled { opacity: 0.35; cursor: default; }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.calendar-grid span { padding-bottom: 6px; font-size: 13px; text-align: center; color: var(--muted); }
+.calendar-grid button { height: 44px; padding: 0; font: 700 15px var(--font); color: var(--blue); background: var(--surface); border: 0; border-radius: 4px; cursor: pointer; transition: background 0.2s, color 0.2s; }
+.calendar-grid button:hover { background: #d9ebf8; }
+.calendar-grid button:disabled { font-weight: 400; color: #8496a9; background: none; cursor: default; }
+.calendar-grid [aria-pressed="true"] { color: #fff; background: var(--blue); }
+
+.booking-times { min-width: 0; }
+.booking-times > b { display: block; margin: 8px 0 14px; }
+.time-expired { margin-top: 10px; font-size: 14px; }
+
+.time-picker { position: relative; }
+.time-input { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 48px; padding: 0 14px; font: 400 16px var(--font); color: var(--ink); background: #fff; border: 1px solid #8aa0b8; border-radius: 4px; cursor: pointer; }
+.time-input.is-empty { color: #5d6f84; }
+.time-input:hover { border-color: var(--blue); }
+.time-input[aria-expanded="true"] { border-color: var(--blue); outline: 2px solid var(--blue); outline-offset: 1px; }
+.time-input svg { flex: none; color: var(--muted); }
+
+.time-panel { position: absolute; z-index: 5; top: calc(100% + 8px); left: 0; width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 12px 32px #0c192b26; scroll-margin: 12px; }
+.time-columns { display: grid; grid-template-columns: repeat(3, 1fr); }
+.time-column { position: relative; min-width: 0; }
+.time-column + .time-column { border-left: 1px solid var(--line); }
+.time-column > span { display: block; padding: 10px 0 6px; font-size: 13px; text-align: center; color: var(--muted); }
+/* The padding lets the last value scroll clear of the fade. */
+.time-column ul { position: relative; height: 204px; padding: 0 6px 28px; list-style: none; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.time-column::after { content: ""; position: absolute; inset: auto 0 0; height: 28px; background: linear-gradient(#fff0, #fff); pointer-events: none; }
+.time-column li { display: grid; place-items: center; height: 40px; margin-bottom: 4px; font-size: 15px; font-weight: 500; border-radius: 4px; cursor: pointer; user-select: none; }
+.time-column li:hover { background: var(--surface); }
+.time-column li:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+.time-column [aria-selected="true"] { font-weight: 700; color: #fff; background: var(--blue); }
+.time-column [aria-selected="true"]:hover { background: var(--blue); }
+.time-column [aria-selected="true"]:focus-visible { outline-color: #fff; outline-offset: -4px; }
+.time-column [aria-disabled="true"] { font-weight: 400; color: #8496a9; background: none; cursor: default; }
+.time-footer { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 12px; border-top: 1px solid var(--line); }
+.time-footer button { height: 40px; }
+.time-footer .btn { padding: 0 20px; }
+
+/* ---------- Details, check and send ---------- */
+.chosen-time { margin: 18px 0 24px; padding: 16px 18px; background: #fff; border: 1px solid var(--line); border-left: 3px solid var(--blue); border-radius: 4px; }
+.chosen-time b, .chosen-time span { display: block; }
+.chosen-time span { font-size: 14px; color: var(--muted); }
+.booking-review { display: grid; gap: 8px; margin-bottom: 20px; font-size: 15px; }
+.booking-review div { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 20px; }
+.booking-review dt { color: var(--muted); }
+.booking-review dd { overflow-wrap: anywhere; }
+.booking-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+
+@media (max-width: 560px) {
+  .booking-card { padding: 24px 16px; }
+  .booking-picker { grid-template-columns: minmax(0, 1fr); padding: 16px 12px; }
+  .time-column ul { height: 226px; }
+  .time-column li, .time-footer button { height: 44px; }
+  .booking-review div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}

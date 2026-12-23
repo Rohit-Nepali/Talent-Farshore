@@ -1,0 +1,100 @@
+/* Stacking cards. Set from scroll by ServiceCards.tsx:
+   --depth  how far the following cards have covered this one
+   --grow   0 = page width, 1 = full-bleed
+   --vw     viewport width without the scrollbar */
+.service-card {
+  --depth: 0;
+  --grow: 0;
+  --out: calc((var(--vw, 100vw) - 100%) / 2 * var(--grow));
+  position: sticky;
+  top: var(--top);
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 32px;
+  align-items: center;
+  min-height: max(460px, calc(100svh - 40px));
+  margin-bottom: 55vh;
+  margin-inline: calc(var(--out) * -1);
+  padding: clamp(56px, 9svh, 96px) calc(48px + var(--out));
+  border-radius: calc(16px * (1 - var(--grow)));
+  background: var(--card-bg);
+  color: var(--card-ink);
+  isolation: isolate;
+  transform-origin: 50% 0;
+  scale: calc(1 - var(--depth) * 0.06);
+  filter: brightness(calc(1 - var(--depth) * 0.18));
+}
+.service-card::before {
+  --edge: #000, transparent 44px calc(100% - 44px), #000;
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--pattern);
+  background-size: var(--pattern-size, auto);
+  mask: linear-gradient(90deg, var(--edge)), linear-gradient(var(--edge));
+}
+.service-recruitment {
+  --card-bg: var(--mint);
+  --card-ink: var(--navy);
+  --pattern: radial-gradient(#0c192b26 1.5px, transparent 2px);
+  --pattern-size: 18px 18px;
+}
+.service-augmentation {
+  --card-bg: var(--violet);
+  --card-ink: #fff;
+  --pattern: repeating-linear-gradient(60deg, transparent 0 14px, #ffffff0e 14px 16px);
+}
+.service-development {
+  --card-bg: var(--navy);
+  --card-ink: #fff;
+  --pattern: linear-gradient(#00bfe322 1px, transparent 1px), linear-gradient(90deg, #00bfe322 1px, transparent 1px);
+  --pattern-size: 28px 28px;
+}
+.service-card h3 { font-size: 32px; margin-bottom: 12px; }
+.service-card ul { margin: 14px 0 22px 18px; }
+.service-card svg { width: 100%; max-height: min(460px, 62vh); }
+
+/* Wide upright tablets: already plenty tall for their content, so no extra height. */
+@media (orientation: portrait) {
+  .service-card { min-height: max(460px, calc(100svh - 140px)); }
+}
+
+.services-standalone .service-card:last-child { margin-bottom: 0; }
+
+/* Narrow or short screens: plain stacked cards, nothing sticky. */
+@media (max-width: 800px), (max-height: 560px) {
+  .service-card {
+    position: relative;
+    top: 0;
+    grid-template-columns: 1fr;
+    min-height: 0;
+    gap: 40px;
+    margin-bottom: 28px;
+    padding: clamp(40px, 7vw, 64px) calc(24px + var(--out));
+    scale: 1;
+    filter: none;
+  }
+}
+
+/* ---------- Illustrations ---------- */
+.sv-row, .sv-dim, .sv-pick, .sv-ok, .sv-join, .sv-line, .sv-ring, .sv-bar {
+  animation: var(--loop-service) var(--ease-loop) infinite;
+}
+.sv-row { animation-name: sv-row; }
+.sv-dim { animation-name: sv-dim; }
+.sv-pick { animation-name: sv-pick; }
+.sv-ok { animation-name: sv-ok; transform-box: fill-box; transform-origin: center; }
+.sv-join { animation-name: sv-join; }
+.sv-line { animation-name: sv-line; stroke-dasharray: 1; }
+.sv-ring { animation-name: sv-ring; transform-box: fill-box; transform-origin: center; }
+.sv-bar { animation-name: sv-bar; transform-box: fill-box; transform-origin: left; }
+.sv-pill { animation: sv-pill var(--loop-service) ease infinite both; animation-delay: var(--delay); }
+
+/* Product development: three scenes, each with an outline on its pill. */
+.sv-scene { opacity: 0; animation: sv-scene var(--loop-product) var(--delay) infinite both; }
+.sv-draw { stroke-dasharray: 1; animation: sv-scene-draw var(--loop-product) var(--delay) infinite both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sv-scene:first-of-type { opacity: 1; }
+}

@@ -1,0 +1,23 @@
+/* Plain CSS, one file per part of the page. The former Tailwind stylesheet
+   is kept with the archived sections in src/components/legacy/legacy.css. */
+@import "../styles/base.css";
+@import "../styles/header.css";
+@import "../styles/hero.css";
+@import "../styles/page-hero.css";
+@import "../styles/clients.css";
+@import "../styles/services.css";
+@import "../styles/problems.css";
+@import "../styles/talent.css";
+@import "../styles/work.css";
+@import "../styles/hiring.css";
+@import "../styles/process.css";
+@import "../styles/company.css";
+@import "../styles/hours.css";
+@import "../styles/comparison.css";
+@import "../styles/cases.css";
+@import "../styles/faq.css";
+@import "../styles/forms.css";
+@import "../styles/booking.css";
+@import "../styles/footer.css";
+/* Last, so its reduced-motion rules win. */
+@import "../styles/motion.css";

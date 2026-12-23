@@ -1,0 +1,36 @@
+.form-layout { display: grid; grid-template-columns: 0.9fr 1.4fr; gap: 72px; align-items: start; }
+.form-layout h2 { margin-bottom: 16px; text-align: left; }
+.check-list { margin: 24px 0; list-style: none; border-top: 1px solid var(--line); }
+.check-list li { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.check-list li::before { content: "✓"; color: #1f7a55; font-weight: 700; }
+
+.form-card, .booking-form { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.form-card { padding: 36px; background: var(--surface); border-radius: 4px; }
+.form-footer { grid-column: 1 / -1; }
+.field { display: grid; gap: 6px; min-width: 0; align-content: start; font-size: 14px; font-weight: 500; }
+.field input, .field select {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0 14px;
+  font: 400 16px var(--font);
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid #8aa0b8;
+  border-radius: 4px;
+}
+.field input::placeholder { color: #6b7c90; }
+.field input:focus, .field select:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+.form-footer { display: flex; align-items: center; gap: 20px; }
+.form-footer .btn { flex: none; }
+.form-footer p { font-size: 14px; color: var(--muted); }
+.form-footer a { color: var(--blue); text-decoration: underline; }
+
+@media (max-width: 900px) {
+  .form-layout { grid-template-columns: 1fr; gap: 32px; }
+}
+@media (max-width: 560px) {
+  .form-card, .booking-form { grid-template-columns: 1fr; }
+  .form-card { padding: 24px 20px; }
+  .form-footer { flex-direction: column; align-items: stretch; gap: 12px; }
+}

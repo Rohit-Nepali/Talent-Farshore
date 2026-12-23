@@ -1,0 +1,70 @@
+.cases > .wrap { width: min(1500px, 96%); }
+.cases .section-intro { max-width: 600px; margin-bottom: 28px; }
+.case-stack { display: grid; position: relative; box-shadow: 14px 14px 0 var(--surface); }
+.case {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  background: var(--navy-raised);
+  color: #fff;
+  border-radius: 4px;
+  overflow: hidden;
+  visibility: hidden;
+  opacity: 0;
+  transition: 0.6s;
+}
+.case.is-now { visibility: visible; opacity: 1; }
+
+.case-text { padding: clamp(32px, 5vw, 80px); display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 22px; }
+.case-text small { color: var(--mint); }
+.case-text h3 { font-size: clamp(28px, 3.6vw, 52px); }
+.case-text p { font-size: 18px; }
+.case-text > * { translate: 0 24px; opacity: 0; transition: 0.6s; }
+.is-now .case-text > * { translate: 0; opacity: 1; }
+.is-now .case-text > :nth-child(2) { transition-delay: 0.1s; }
+.is-now .case-text > :nth-child(3) { transition-delay: 0.2s; }
+.is-now .case-text > :nth-child(4) { transition-delay: 0.3s; }
+.is-now .case-text > :nth-child(5) { transition-delay: 0.4s; }
+
+.case-image { position: relative; min-height: min(680px, 78vh); clip-path: inset(0 0 0 100%); transition: clip-path 0.8s var(--ease-wipe); }
+.is-now .case-image { clip-path: inset(0); }
+.case-image img { object-fit: cover; scale: 1.15; transition: scale var(--case-duration) ease-out; }
+.is-now .case-image img { scale: 1; }
+.case-image strong {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 90px 120px 24px 28px;
+  background: linear-gradient(transparent, #0c192be6);
+  font-size: clamp(28px, 3.6vw, 48px);
+  line-height: 1.1;
+}
+.case-image span { display: block; font-size: 15px; font-weight: 400; margin-top: 6px; }
+
+.case-arrows { position: absolute; right: 20px; bottom: 24px; display: flex; gap: 8px; }
+.case-arrows button { width: 38px; height: 38px; border-radius: 50%; border: 1px solid #fff8; background: #0c192b80; color: #fff; cursor: pointer; }
+
+.case-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 30px; }
+.case-tabs button { font: 700 15px var(--font); background: none; border: 0; color: var(--muted); text-align: left; cursor: pointer; }
+.case-tabs .is-now { color: var(--ink); }
+.case-tabs i { display: block; height: 3px; background: var(--line); margin-top: 10px; }
+.case-tabs i::after { content: ""; display: block; height: 100%; background: var(--blue); transform: scaleX(0); transform-origin: left; }
+/* The bar is the autoplay timer: its end moves to the next case. */
+.case-tabs .is-now i::after { animation: case-fill var(--case-duration) linear paused forwards; }
+.is-live .case-tabs .is-now i::after { animation-play-state: running; }
+.is-live:hover .case-tabs .is-now i::after, .is-live:focus-within .case-tabs .is-now i::after { animation-play-state: paused; }
+
+.cases-actions { text-align: center; margin-top: 28px; }
+
+.case-dialog { width: min(760px, 94vw); max-height: 88vh; margin: auto; border: 0; border-radius: 4px; padding: 40px; color: var(--ink); }
+.case-dialog::backdrop { background: #0c192bd9; }
+.case-dialog p { margin: 16px 0; }
+.case-dialog .case-todo { border: 1px dashed #8aa0b8; padding: 14px; color: var(--muted); }
+
+@media (max-width: 800px) {
+  .case { grid-template-columns: 1fr; }
+  .case-image { order: -1; min-height: 340px; }
+  .case-text { padding: 26px; }
+  .case-stack { box-shadow: none; }
+  .case-arrows { bottom: auto; top: 12px; }
+  .case-tabs button { font-size: 12px; }
+}

@@ -1,0 +1,232 @@
+/* ---------- Veil that opens out of the last service card ---------- */
+/* Continues the last card's background under the veil. The height sets the
+   scroll distance (timing: VEIL in motion.ts); the overlap fills in behind the
+   card's rounded corners. */
+.veil-gate { height: calc(80vh + 16px); margin-top: -16px; background: var(--navy); }
+/* The gate has to start where the card ends, or the page shows between them. */
+#services:has(+ .veil-gate) { padding-bottom: 0; }
+#services:has(+ .veil-gate) .service-card:last-child { margin-bottom: 0; }
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  visibility: hidden;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  text-align: center;
+  background:
+    linear-gradient(#00bfe322 1px, transparent 1px) 0 0/28px 28px,
+    linear-gradient(90deg, #00bfe322 1px, transparent 1px) 0 0/28px 28px,
+    var(--navy);
+}
+.veil p { font-size: clamp(34px, 7vw, 88px); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
+
+/* ---------- Homepage discipline pills ---------- */
+.talent-pills { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 32px; }
+.talent-pills button {
+  font: inherit;
+  border: 1px solid var(--blue);
+  background: none;
+  border-radius: 40px;
+  padding: 10px 20px;
+  cursor: pointer;
+  color: var(--ink);
+}
+.talent-pills [aria-pressed="true"] { background: var(--blue); color: #fff; }
+.talent-more { margin-top: 40px; text-align: center; }
+
+/* ---------- Cards ---------- */
+.talent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 40px 24px; perspective: 1200px; }
+.talent-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  transform: translate3d(0, 70px, -220px) rotateX(14deg);
+  transition: 0.9s var(--ease-rise);
+  transition-delay: var(--delay);
+}
+.talent-card[hidden] { display: none; }
+.talent-card.is-in { opacity: 1; transform: none; }
+.talent-photo { overflow: hidden; border-radius: 4px; background: var(--surface); }
+.talent-photo img { display: block; width: 100%; height: auto; transition: scale 0.9s var(--ease-rise); }
+.talent-card:hover .talent-photo img { scale: 1.04; }
+.talent-card h3 { margin-top: 18px; font-size: 18px; transition: color 0.2s; }
+.talent-card:hover h3 { color: var(--blue); }
+.talent-role { margin-top: 4px; font-size: 15px; line-height: 1.4; color: var(--muted); }
+.talent-years { margin-top: 12px; font-size: 14px; }
+.talent-years span { margin-right: 10px; color: var(--muted); }
+
+.skill-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 18px; list-style: none; }
+.skill-tags li { padding: 2px 8px; font-size: 13px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; transition: 0.25s; }
+.skill-tags .is-match { color: #00609a; background: #e7f2fa; border-color: var(--blue-light); }
+.skill-tags .is-more { padding-inline: 2px; border-color: transparent; }
+
+.talent-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 14px; font-size: 15px; border-top: 1px solid var(--line); }
+.talent-actions button { font: inherit; font-weight: 500; color: var(--ink); background: none; border: 0; cursor: pointer; }
+/* The button covers the whole card; the request link stays above it. */
+.talent-actions button::after { content: ""; position: absolute; inset: 0; border-radius: 4px; }
+.talent-actions button:focus-visible { outline: none; }
+.talent-actions button:focus-visible::after { outline: 2px solid var(--blue); outline-offset: 6px; }
+.talent-actions a { position: relative; z-index: 1; font-weight: 500; color: var(--blue); }
+.talent-actions a:hover { text-decoration: underline; }
+
+/* ---------- Directory: filters ---------- */
+.directory-section { background: var(--surface); }
+.directory { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 28px; align-items: start; }
+.filter-panel, .results { background: #fff; border: 1px solid var(--line); border-radius: 4px; }
+.filter-panel { position: sticky; top: 90px; max-height: calc(100vh - 110px); overflow-y: auto; }
+.filter-head { display: flex; align-items: center; justify-content: space-between; height: 60px; padding: 0 20px; }
+.filter-head h2, .filter-toggle { margin: 0; font: 700 16px var(--font); letter-spacing: 0; color: var(--ink); }
+.filter-toggle { display: none; }
+.filter-count { margin-left: 6px; padding: 2px 8px; font-size: 12px; font-weight: 500; color: #fff; background: var(--blue); border-radius: 20px; }
+.filter-clear, .skill-more { font: 500 14px var(--font); color: var(--blue); background: none; border: 0; cursor: pointer; }
+.filter-clear:disabled { color: var(--muted); opacity: 0.6; cursor: default; }
+.filter-group { display: block; min-width: 0; padding: 18px 20px; border: 0; border-top: 1px solid var(--line); }
+/* A floated legend sits inside its fieldset's padding. */
+.filter-label { float: left; width: 100%; margin-bottom: 10px; font-size: 14px; font-weight: 700; line-height: 1.4; }
+.filter-label + * { clear: both; }
+
+.filter-search { position: relative; }
+.filter-search svg { position: absolute; left: 32px; bottom: 30px; width: 18px; height: 18px; opacity: 0.6; }
+.filter-search input { width: 100%; height: 42px; padding: 0 12px 0 38px; font: 400 16px var(--font); color: var(--ink); background: #fff; border: 1px solid #8aa0b8; border-radius: 4px; }
+.filter-search input::placeholder { color: #6b7c90; }
+.filter-search input:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+
+.discipline-filter label { display: flex; align-items: center; gap: 10px; margin: 0 -8px; padding: 7px 8px; font-size: 15px; color: var(--muted); border-radius: 4px; cursor: pointer; transition: 0.2s; }
+.discipline-filter label:hover { background: var(--surface); }
+.discipline-filter label:has(:checked) { color: var(--ink); background: var(--surface); }
+.discipline-filter input { flex: none; width: 16px; height: 16px; accent-color: var(--blue); }
+.discipline-filter small { margin-left: auto; font-size: 13px; }
+
+.experience-filter { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; }
+.experience-filter::before {
+  content: "";
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc((100% - 8px) / 3);
+  background: var(--blue);
+  border-radius: 3px;
+  transform: translateX(calc(var(--active) * 100%));
+  transition: transform 0.4s var(--ease-rise);
+}
+.experience-filter label { position: relative; padding: 5px 0; font-size: 14px; font-weight: 500; text-align: center; color: var(--muted); border-radius: 3px; cursor: pointer; transition: color 0.25s; }
+.experience-filter label:has(:checked) { color: #fff; }
+.experience-filter label:has(:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; }
+.experience-filter input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+.skill-filter { display: flex; flex-wrap: wrap; gap: 6px; }
+.skill-filter button { padding: 4px 11px; font: 400 13px/1.5 var(--font); color: var(--muted); background: #fff; border: 1px solid var(--line); border-radius: 20px; cursor: pointer; transition: 0.2s; }
+.skill-filter button:hover { border-color: var(--blue); }
+.skill-filter [aria-pressed="true"] { color: #fff; background: var(--blue); border-color: var(--blue); }
+.skill-more { margin-top: 14px; }
+
+/* ---------- Directory: results ---------- */
+.results-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; min-height: 60px; padding: 12px 24px; border-bottom: 1px solid var(--line); }
+.results-bar h2 { margin: 0; font-size: 16px; font-weight: 400; letter-spacing: 0; }
+.filter-tokens { display: flex; flex-wrap: wrap; gap: 8px; }
+.filter-tokens button { padding: 4px 12px; font: 500 13px/1.5 var(--font); color: var(--ink); background: var(--surface); border: 0; border-radius: 20px; cursor: pointer; transition: background 0.2s; }
+.filter-tokens button:hover { background: var(--line); }
+.results-body { min-height: 560px; padding: 24px; }
+.results .talent-grid { grid-template-columns: repeat(3, 1fr); }
+
+.talent-empty { display: grid; place-content: center; justify-items: center; gap: 10px; min-height: 510px; text-align: center; animation: enter 0.4s ease-out; }
+.talent-empty div { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 14px; }
+
+.shortlist-prompt { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 24px; border-top: 1px solid var(--line); }
+.shortlist-prompt h3 { margin-bottom: 4px; font-size: 17px; }
+.shortlist-prompt .btn { flex: none; }
+
+/* ---------- Profile dialog ---------- */
+/* The dialog is transparent, so the photo can hang over the panel's left edge. */
+.profile-dialog { width: min(940px, 94vw); max-height: 92vh; margin: auto; padding-left: 80px; color: var(--ink); background: none; border: 0; overscroll-behavior: contain; }
+.profile-dialog::backdrop { background: #0c192bd9; }
+/* Fades in and rises; closing reverses it. display and overlay keep it on screen until the fade ends. */
+.profile-dialog, .profile-dialog::backdrop {
+  opacity: 0;
+  /* allow-discrete stays in the shorthand: the build moves a separate transition-behavior above it, which resets it. */
+  transition: opacity 0.25s ease-out, translate 0.25s ease-out, display 0.25s allow-discrete, overlay 0.25s allow-discrete;
+}
+.profile-dialog { translate: 0 16px; }
+.profile-dialog[open], .profile-dialog[open]::backdrop { opacity: 1; translate: 0; }
+@starting-style {
+  .profile-dialog[open], .profile-dialog[open]::backdrop { opacity: 0; }
+  .profile-dialog[open] { translate: 0 16px; }
+}
+.profile { position: relative; display: flex; align-items: center; gap: 48px; padding: 48px 48px 48px 0; background: #fff; border-radius: 4px; }
+.profile-photo { flex: none; width: 300px; height: auto; margin-left: -80px; border-radius: 4px; box-shadow: 0 20px 40px -20px #0c192b73; }
+.profile-close { position: absolute; top: 16px; right: 16px; width: 44px; height: 44px; font: 400 26px/1 var(--font); color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 4px; cursor: pointer; transition: background 0.2s; }
+.profile-close:hover { background: var(--surface); }
+.profile-text { min-width: 0; }
+.profile-text h2 { margin: 0 48px 6px 0; font-size: 32px; text-align: left; }
+.profile-text dl { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; margin: 22px 0; padding: 18px 0; font-size: 15px; border-block: 1px solid var(--line); }
+.profile-text dl > :last-child { grid-column: 1 / -1; }
+.profile-text dt { color: var(--muted); }
+.profile-text dd { font-weight: 500; }
+.profile-text .skill-tags { margin: 18px 0 26px; }
+
+/* ---------- Open roles ---------- */
+.roles {
+  margin-top: 40px;
+  background: var(--navy);
+  color: #fff;
+  border-radius: 4px;
+  padding: 28px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+.roles-section { padding-bottom: 0; }
+.roles-section .roles { margin-top: 0; }
+.roles > b { grid-column: 1 / -1; }
+.role {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  background: var(--navy-raised);
+  border: 1px solid #2a3f5f;
+  border-radius: 4px;
+  padding: 14px;
+  transition: 0.25s;
+}
+.role:hover { border-color: var(--cyan); transform: translateY(-4px); }
+.role span { font-weight: 700; margin-right: auto; }
+.role img { background: #fff; border-radius: 4px; padding: 3px; }
+.role .btn { padding: 8px 16px; }
+
+@media (max-width: 1100px) {
+  .results .talent-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 1000px) {
+  .roles { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 800px) {
+  .talent-grid { grid-template-columns: repeat(2, 1fr); gap: 32px 16px; }
+  .profile-dialog { padding-left: 0; }
+  .profile { flex-direction: column; align-items: flex-start; gap: 24px; padding: 24px; }
+  .profile-photo { width: min(220px, calc(100% - 60px)); margin-left: 0; }
+}
+@media (max-width: 900px) {
+  .directory { grid-template-columns: minmax(0, 1fr); }
+  .filter-panel { position: static; max-height: none; }
+  .filter-head h2 { display: none; }
+  .filter-toggle { display: block; height: 100%; background: none; border: 0; cursor: pointer; }
+  .filter-toggle::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 0 3px 10px; border: solid; border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate 0.3s; }
+  .is-open .filter-toggle::after { rotate: 225deg; }
+  .filter-body { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: 0.45s var(--ease-rise); }
+  .is-open .filter-body { grid-template-rows: 1fr; visibility: visible; }
+  .filter-body > div { min-height: 0; overflow: hidden; }
+}
+@media (max-width: 560px) {
+  .roles, .talent-grid, .results .talent-grid { grid-template-columns: 1fr; }
+  .shortlist-prompt { flex-direction: column; align-items: stretch; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .veil, .veil-gate { display: none; }
+  .talent-card { opacity: 1; transform: none; }
+  .profile-dialog, .profile-dialog::backdrop { transition: none; }
+}

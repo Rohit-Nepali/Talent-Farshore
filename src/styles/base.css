@@ -1,0 +1,72 @@
+:root {
+  --navy: #0c192b;
+  --navy-raised: #14253f;
+  --blue: #0379c0;
+  --blue-light: #9ccfef; /* blue for use on navy */
+  --cyan: #00bfe3;
+  --mint: #8bdcd3;
+  --violet: #4736a3;
+  --violet-light: #8f7ff0; /* violet for use on navy */
+  --green: #92c841;
+  --surface: #f1f7fc;
+  --ink: #0c192b;
+  --muted: #4a5b70;
+  --line: #dde6ef;
+  --font: var(--font-figtree), system-ui, sans-serif;
+
+  color-scheme: light;
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+body {
+  font-family: var(--font);
+  background: #fff;
+  color: var(--ink);
+  line-height: 1.6;
+  overflow-x: clip;
+}
+a { color: inherit; text-decoration: none; }
+h1, h2, h3 { line-height: 1.15; letter-spacing: -0.02em; }
+h2 { font-size: clamp(28px, 4vw, 44px); margin-bottom: 32px; text-align: center; }
+section { padding: 90px 0; }
+
+.wrap { width: min(1180px, 92%); margin: auto; }
+.muted { color: var(--muted); }
+/* Highlighted words in a heading. */
+.text-accent { color: var(--blue); }
+:is(.hero, .veil, .site-footer) .text-accent { color: var(--blue-light); }
+.section-intro { color: var(--muted); text-align: center; max-width: 640px; margin: -16px auto 24px; text-wrap: balance; }
+
+.btn {
+  display: inline-block;
+  background: var(--blue);
+  color: #fff;
+  border: 1px solid var(--blue);
+  border-radius: 4px;
+  padding: 12px 24px;
+  font: 700 15px/1.6 var(--font);
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.25s;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn-ghost { background: none; border-color: #5a7291; }
+.btn-outline { background: #fff; color: var(--ink); border-color: var(--line); }
+.btn-outline:hover { border-color: var(--blue); }
+
+/* Brand mark: five blades that fan out around their shared corner. */
+.mark { overflow: visible; }
+.mark path {
+  transform-origin: 38.5px 35.7px;
+  animation: mark-fan 0.6s var(--ease-fan) both;
+}
+.mark path:nth-child(2) { animation-duration: 0.68s; }
+.mark path:nth-child(3) { animation-duration: 0.76s; }
+.mark path:nth-child(4) { animation-duration: 0.84s; }
+
+@media (max-width: 800px) {
+  section { padding: 64px 0; }
+}

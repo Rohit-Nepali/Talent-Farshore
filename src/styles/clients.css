@@ -1,0 +1,22 @@
+.clients { padding: 64px 0; }
+/* Homepage: room for the hero panel that hangs over this section. */
+.hero + .clients { padding: 180px 0 44px; }
+.clients h2 { font-size: 13px; font-weight: 500; letter-spacing: 0; color: var(--muted); margin-bottom: 28px; }
+.marquee {
+  overflow: hidden;
+  max-width: 1180px;
+  mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.marquee-track { display: flex; width: max-content; animation: marquee var(--loop-marquee) linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+.marquee ul { display: flex; gap: 64px; padding-right: 64px; list-style: none; }
+.marquee img { display: block; height: 36px; width: auto; opacity: 0.7; }
+
+@media (max-width: 800px) {
+  .hero + .clients { padding-top: 52px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { width: 100%; }
+  .marquee ul { flex-wrap: wrap; justify-content: center; gap: 24px 40px; padding: 0; }
+  .marquee ul[aria-hidden] { display: none; }
+}

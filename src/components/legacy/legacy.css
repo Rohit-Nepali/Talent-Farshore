@@ -1,0 +1,854 @@
+@import "tailwindcss";
+
+/* Design tokens ported from the OffShore source:
+   - colours / max-widths / out-expo easing: tailwind.config in ../index.html
+     (identical in ../talent.html and ../how-it-works.html)
+   - motion variables: :root in ../css/global.css
+   Tailwind v4 reads tokens from @theme below; there is no tailwind.config. */
+@theme {
+  --color-navy: #0B192B;
+  --color-navy-deep: #07111E;
+  --color-primary: #0079BF;
+  --color-primary-hover: #00609A;
+  --color-border: #E3E8EE;
+  --color-canvas: #F6F8FA;
+  --color-text-strong: #0B192B;
+  --color-text-body: #3A4556;
+  --color-text-muted: #6B7686;
+  --color-success: #1E8759;
+  --color-error: #C2412D;
+  --color-blue-50: #F3F8FC;
+  --color-blue-100: #E7F2FA;
+  --color-blue-200: #CFE6F5;
+  --color-blue-300: #9CCFEE;
+  --color-blue-400: #5FB0E0;
+  --color-blue-500: #2A93D1;
+  --color-blue-600: #0079BF;
+  --color-blue-700: #00609A;
+  --color-blue-800: #0F3A5F;
+  --color-blue-900: #0E2A44;
+  --color-blue-950: #0B192B;
+
+  --container-frame: 1440px;
+  --container-content: 1120px;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Font stacks (source: Geist / Geist Mono). The families themselves are
+   loaded in layout.tsx via next/font; `inline` lets @theme reference the
+   --font-geist-* variables next/font puts on <html>. */
+@theme inline {
+  --font-sans: var(--font-geist-sans), "system-ui", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+/* Motion tokens from ../css/global.css :root (used by the component CSS
+   that will be ported with the markup, e.g. reveals and the timeline). */
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --enter-duration: 0.9s;
+  --enter-distance: 16px;
+  --enter-step: 80ms;
+}
+
+/* Base rules from ../css/global.css */
+html {
+  scroll-behavior: smooth;
+}
+section[id] {
+  scroll-margin-top: 88px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* =====================================================================
+   Component CSS ported from ../css/global.css (index.html).
+   Excluded: the sticky-steps (.ss-*) block (how-it-works.html only), the
+   mask-icon block (icons are inline SVG components), and talent.html's
+   filter-token animation. The .js ancestor class is added by the inline
+   script in app/layout.tsx, exactly as in the source pages.
+   ===================================================================== */
+[hidden] {
+  display: none !important;
+}
+/* ---------- Nav: sticky, scroll-aware ---------- */
+#main-nav {
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    transform 0.4s var(--ease-out);
+  will-change: transform;
+}
+#main-nav.is-hidden {
+  transform: translateY(-100%);
+}
+#main-nav .logo-dark {
+  display: none;
+}
+#main-nav.is-scrolled .logo-dark,
+#main-nav.is-menu-open .logo-dark {
+  display: block;
+}
+#main-nav.is-scrolled .logo-light,
+#main-nav.is-menu-open .logo-light {
+  display: none;
+}
+/* over the hero */
+#main-nav:not(.is-scrolled):not(.is-menu-open) {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+#main-nav:not(.is-scrolled):not(.is-menu-open) .nav-link {
+  color: rgba(231, 242, 250, 0.75);
+}
+#main-nav:not(.is-scrolled):not(.is-menu-open) .nav-link:hover {
+  color: #fff;
+}
+#main-nav:not(.is-scrolled):not(.is-menu-open) .nav-secondary {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+#main-nav:not(.is-scrolled):not(.is-menu-open) .nav-secondary:hover {
+  border-color: rgba(255, 255, 255, 0.6);
+}
+/* past the hero */
+#main-nav.is-scrolled,
+#main-nav.is-menu-open {
+  background: #fff;
+  border-color: #e3e8ee;
+}
+#main-nav.is-scrolled .nav-link,
+#main-nav.is-menu-open .nav-link {
+  color: #3a4556;
+}
+#main-nav.is-scrolled .nav-link:hover,
+#main-nav.is-menu-open .nav-link:hover {
+  color: #0b192b;
+}
+#main-nav.is-scrolled .nav-secondary,
+#main-nav.is-menu-open .nav-secondary {
+  color: #0079bf;
+  border-color: #e3e8ee;
+}
+#main-nav.is-scrolled .nav-secondary:hover,
+#main-nav.is-menu-open .nav-secondary:hover {
+  border-color: #0079bf;
+}
+/* the page you are on (talent.html marks "Find talent") */
+#main-nav .nav-link[aria-current="page"] {
+  color: #0b192b;
+  font-weight: 500;
+}
+#mobile-menu a[aria-current="page"] {
+  color: #0079bf;
+}
+/* mobile menu button swaps its icon */
+#menu-btn .menu-icon-close,
+#menu-btn[aria-expanded="true"] .menu-icon-open {
+  display: none;
+}
+#menu-btn[aria-expanded="true"] .menu-icon-close {
+  display: inline;
+}
+#mobile-menu:not([hidden]) {
+  animation: menuIn 0.28s var(--ease-out);
+  transform-origin: top center;
+}
+@media (prefers-reduced-motion: reduce) {
+  #mobile-menu:not([hidden]) {
+    animation: none;
+  }
+  #main-nav {
+    transition:
+      background-color 0.3s ease,
+      border-color 0.3s ease;
+  }
+}
+
+/* ---------- Services menu (nav dropdown) ---------- */
+#services-menu:not([hidden]) {
+  animation: menuIn 0.28s var(--ease-out);
+  transform-origin: top left;
+}
+@keyframes menuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #services-menu:not([hidden]) {
+    animation: none;
+  }
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.15s ease;
+}
+.btn:active {
+  transform: scale(0.98);
+}
+
+/* ---------- Scroll reveals and staggered groups ----------
+   Hidden until IntersectionObserver adds .is-visible; the transition only runs
+   until js/site.js adds .is-settled, so an element's own hover transitions and
+   transforms take over afterwards. */
+.js .reveal:not(.is-visible),
+.js .stagger:not(.is-visible) > * {
+  opacity: 0;
+  transform: translateY(var(--enter-distance));
+}
+.js .reveal:not(.is-settled) {
+  transition:
+    opacity var(--enter-duration) var(--ease-enter),
+    transform var(--enter-duration) var(--ease-enter);
+}
+.js .text-reveal.reveal:not(.is-visible) {
+  opacity: 1;
+  transform: none;
+}
+.js .text-reveal.reveal:not(.is-settled) {
+  transition: none;
+}
+/* Heading text reveal: each .text-reveal-inner slides up inside a mask.
+   The mask is the heading itself (.text-reveal), or one .text-reveal-line per
+   line for multi-line headings. js/site.js delays each line 120ms after the
+   previous one. The mask is a clip-path (not overflow), extended a little
+   below and to the sides so descenders and overhangs aren't cut, and it
+   leaves layout and margins alone. Hidden only under html.js, so content
+   shows without JS. */
+.text-reveal,
+.text-reveal-line {
+  clip-path: inset(0 -0.1em -0.18em -0.1em);
+}
+.text-reveal-line {
+  display: block;
+}
+.text-reveal-inner {
+  display: block;
+}
+.js .text-reveal-inner {
+  opacity: 0;
+  transform: translateY(110%);
+  transition:
+    opacity 0.9s var(--ease-enter),
+    transform 0.9s var(--ease-enter);
+}
+.js .text-reveal.is-visible .text-reveal-inner {
+  opacity: 1;
+  transform: translateY(0);
+}
+.js .stagger:not(.is-settled) > * {
+  transition:
+    opacity var(--enter-duration) var(--ease-enter),
+    transform var(--enter-duration) var(--ease-enter);
+  transition-delay: calc(var(--i, 0) * var(--enter-step));
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .reveal,
+  .js .stagger > * {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .js .stagger > * {
+    color: inherit;
+  }
+  .js .text-reveal-inner {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ---------- Page intro ----------
+   Three full-screen layers slide up one after another on page load, and the
+   hero copy and nav (.intro-in, ordered by --i) rise in as the last one
+   leaves. Pure CSS, so it needs no JS. The entrance fills backwards only:
+   once it ends, elements return to their own styles. */
+:root {
+  --intro-1: var(--color-navy);
+  --intro-2: var(--color-primary);
+  --intro-3: var(--color-blue-200);
+}
+.intro-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  animation: introUp 0.9s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+}
+.intro-layer-1 {
+  background: var(--intro-1);
+  z-index: 103;
+  animation-delay: 0.2s;
+}
+.intro-layer-2 {
+  background: var(--intro-2);
+  z-index: 102;
+  animation-delay: 0.38s;
+}
+.intro-layer-3 {
+  background: var(--intro-3);
+  z-index: 101;
+  animation-delay: 0.56s;
+}
+@keyframes introUp {
+  to {
+    transform: translateY(-101%);
+    visibility: hidden;
+  }
+}
+.intro-in {
+  animation: introIn 0.7s ease-out backwards;
+  animation-delay: calc(1.05s + var(--i, 0) * 0.14s);
+}
+@keyframes introIn {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro-layer {
+    display: none;
+  }
+  .intro-in {
+    animation: none;
+  }
+}
+
+/* ---------- Hero: working-hours overlap chart ---------- */
+.js .ov-bar {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 1.2s var(--ease-out);
+}
+.js .ov-band {
+  opacity: 0;
+  transition: opacity 0.8s ease 0.9s;
+}
+.js .is-visible .ov-bar {
+  transform: none;
+}
+.js .is-visible .ov-bar.is-second {
+  transition-delay: 0.15s;
+}
+.js .is-visible .ov-band {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .ov-bar,
+  .js .ov-band {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    color: inherit;
+  }
+}
+
+/* ---------- Problems: scroll-pinned layout and panel cross-fade
+         (tabs, indicator and step bars use Tailwind utilities) ---------- */
+.problems.is-pinned {
+  /* one viewport for the frame plus three steps of runway */
+  height: calc(100vh + 3 * 62vh);
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.problems.is-pinned .prob-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: 72px 0 24px; /* clears the nav when it is showing */
+}
+.problems.is-pinned .prob-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  column-gap: clamp(40px, 5vw, 72px);
+  align-items: center;
+}
+.problems:not(.is-pinned) .prob-desktop,
+.problems.is-pinned .prob-stack {
+  display: none;
+}
+.prob-panel {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column; /* footer sits on the card's bottom edge in every state */
+  transition:
+    opacity 0.3s ease,
+    visibility 0s linear 0.3s;
+}
+.prob-panel:not(.is-active) {
+  opacity: 0;
+  visibility: hidden;
+}
+.prob-panel.is-active {
+  transition:
+    opacity 0.45s ease 0.12s,
+    visibility 0s;
+}
+.prob-panel .prob-art img,
+.prob-panel .prob-copy {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.6s var(--ease-out),
+    transform 0.6s var(--ease-out);
+}
+.prob-panel:not(.is-active) .prob-art img {
+  opacity: 0;
+  transform: translateY(12px);
+}
+.prob-panel:not(.is-active) .prob-copy {
+  opacity: 0;
+  transform: translateY(12px);
+}
+.prob-panel.is-active .prob-art img {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.08s;
+}
+.prob-panel.is-active .prob-copy {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.16s;
+}
+.prob-mobile-card .prob-art,
+.prob-mobile-card .prob-copy {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.6s var(--ease-out),
+    transform 0.6s var(--ease-out);
+}
+.prob-mobile-card.is-visible .prob-art {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.08s;
+}
+.prob-mobile-card.is-visible .prob-copy {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.16s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .prob-panel,
+  .prob-panel .prob-art img,
+  .prob-panel .prob-copy,
+  .prob-mobile-card .prob-art,
+  .prob-mobile-card .prob-copy {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ---------- Clients marquee: two identical lists slide left by one list's width, forever ---------- */
+.marquee {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 48s linear infinite;
+}
+.marquee-group {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 72px;
+  padding-right: 72px;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (max-width: 639px) {
+  .marquee-group {
+    gap: 48px;
+    padding-right: 48px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .marquee-track {
+    width: auto;
+    justify-content: center;
+    animation: none;
+  }
+  .marquee-group {
+    flex-shrink: 1;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 28px 56px;
+    padding: 0 24px;
+  }
+  .marquee-group[aria-hidden="true"] {
+    display: none;
+  }
+}
+
+/* ---------- Talent preview (homepage): cards fade out, the new set rises in one after another ---------- */
+#preview-grid.is-leaving .preview-card {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+#preview-grid.is-entering .preview-card {
+  animation: previewIn 0.7s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+@keyframes previewIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #preview-grid.is-leaving .preview-card,
+  #preview-grid.is-entering .preview-card {
+    animation: none;
+    transition: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- How it works: sequential timeline ---------- */
+.steps {
+  --node: 56px;
+  --gap: 12px;
+}
+.step {
+  position: relative;
+}
+.step-when {
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-size: 12px;
+  color: #6b7686;
+  height: 20px;
+}
+.step-node {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  height: var(--node);
+}
+.step-circle {
+  width: var(--node);
+  height: var(--node);
+  border-radius: 999px;
+  border: 1.5px solid #0079bf;
+  background: #f6f8fa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 400;
+  color: #0079bf;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+.step:hover .step-circle {
+  background: #0079bf;
+  color: #fff;
+}
+.step-line {
+  position: absolute;
+  height: 1.5px;
+  background: #0079bf;
+  transform-origin: left center;
+}
+.step-line::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  color: #0079bf;
+  transform: translate(1px, -50%) rotate(45deg);
+  transform-origin: center;
+}
+.step-title {
+  color: #0b192b;
+}
+/* play-in: hidden until .steps gets .is-playing */
+.js .steps .step-line {
+  transform: scaleX(0);
+  transition: transform 0.65s var(--ease-io);
+}
+.js .steps .step-line::after {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  transition-delay: calc(var(--d, 0ms) + 480ms);
+}
+.js .steps .step-circle {
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 0.45s ease,
+    transform 0.6s var(--ease-out),
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+.js .steps .step-when,
+.js .steps .step-body {
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s var(--ease-out);
+}
+.js .steps .step-title {
+  opacity: 0;
+  transform: translateY(8px);
+  color: #9aa4b2;
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s var(--ease-out),
+    color 0.9s ease;
+}
+.js .steps.is-playing .step-line {
+  transform: none;
+}
+.js .steps.is-playing .step-line::after {
+  opacity: 1;
+}
+.js .steps.is-playing .step-circle {
+  opacity: 1;
+  transform: none;
+}
+.js .steps.is-playing .step-when,
+.js .steps.is-playing .step-body {
+  opacity: 1;
+  transform: none;
+}
+.js .steps.is-playing .step-title {
+  opacity: 1;
+  transform: none;
+  color: #0b192b;
+}
+@media (min-width: 1024px) {
+  .step {
+    text-align: center;
+    padding: 0 14px;
+  }
+  .step-when {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 14px;
+  }
+  .step-node {
+    justify-content: center;
+  }
+  .step-line {
+    top: calc(20px + 14px + var(--node) / 2);
+    left: calc(50% + var(--node) / 2 + var(--gap));
+    width: calc(100% - var(--node) - var(--gap) * 2);
+  }
+  .step-body {
+    max-width: 250px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+@media (max-width: 1023px) {
+  .step {
+    display: grid;
+    grid-template-columns: var(--node) 1fr;
+    column-gap: 20px;
+    padding-bottom: 40px;
+  }
+  .step:last-child {
+    padding-bottom: 0;
+  }
+  .step-node {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+  }
+  .step > :not(.step-node):not(.step-line) {
+    grid-column: 2;
+  }
+  .step-when {
+    margin-top: 4px;
+  }
+  .step-line {
+    left: calc(var(--node) / 2);
+    top: calc(var(--node) + var(--gap));
+    bottom: var(--gap);
+    width: 1.5px;
+    height: auto;
+    transform-origin: top center;
+  }
+  .step-line::after {
+    right: auto;
+    top: auto;
+    bottom: 0;
+    left: 50%;
+    transform: translate(-50%, 1px) rotate(135deg);
+  }
+  .js .steps .step-line {
+    transform: scaleY(0); /* vertical timeline grows downward */
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .steps .step-line,
+  .js .steps .step-circle,
+  .js .steps .step-when,
+  .js .steps .step-body,
+  .js .steps .step-title {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    color: inherit;
+  }
+  .js .steps .step-line::after {
+    opacity: 1;
+  }
+  .js .steps .step-title {
+    color: #0b192b !important;
+  }
+}
+
+/* ---------- Modals (profile, comparison) ---------- */
+/* Profile modal close button: absolute in the white card's top-right corner
+   (the card <article> is position: relative), so it scrolls with the card.
+   The card has no overflow clipping, because the photo overhangs its left edge. */
+.profile-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #e3e8ee;
+  border-radius: 6px;
+  background: #fff;
+  color: #0b192b;
+  box-shadow: 0 1px 2px rgba(11, 25, 43, 0.06);
+  transition: background-color 0.2s ease;
+}
+.profile-close:hover {
+  background: #f6f8fa;
+}
+.profile-close:focus-visible {
+  outline: 2px solid #0079bf;
+  outline-offset: 2px;
+}
+@media (min-width: 640px) {
+  .profile-close {
+    top: 20px;
+    right: 20px;
+  }
+}
+/* below 640px the button sits 12px in, so the stacked photo (max 260px) stops
+   8px short of it instead of running under it */
+@media (max-width: 639px) {
+  #profile-modal .profile-photo {
+    max-width: min(260px, calc(100% - 40px));
+  }
+}
+/* keep a long name clear of the close button */
+#modal-name {
+  padding-right: 56px;
+}
+.modal:not([hidden]) {
+  animation: fadeIn 0.3s ease;
+}
+.modal:not([hidden]) .modal-panel {
+  animation: panelIn 0.5s var(--ease-out);
+}
+.modal.is-closing {
+  animation: fadeOut 0.22s ease forwards;
+}
+.modal.is-closing .modal-panel {
+  animation: panelOut 0.22s ease forwards;
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes panelIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+}
+@keyframes panelOut {
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .modal:not([hidden]),
+  .modal:not([hidden]) .modal-panel {
+    animation: none;
+  }
+}
+
+/* Services panel rows (visuals + points) entrance - in the source the
+   inline script set these transition properties per row. */
+.vig-row {
+  transition:
+    opacity 0.45s var(--ease-out),
+    transform 0.45s var(--ease-out);
+}
+
+/* Inline SVG arrow icons (src/components/ui/icons.tsx): slide on parent
+   hover, as the source's .arrow mask did. */
+.arrow-icon {
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+@media (hover: hover) {
+  a:hover .arrow-icon,
+  button:hover .arrow-icon {
+    transform: translateX(3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arrow-icon {
+    transition: none;
+  }
+  a:hover .arrow-icon,
+  button:hover .arrow-icon {
+    transform: none;
+  }
+}

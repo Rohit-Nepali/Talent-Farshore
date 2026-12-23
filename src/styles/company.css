@@ -1,0 +1,120 @@
+/* ---------- Our story: editorial statement, type and whitespace only ---------- */
+.story { padding: clamp(96px, 13vh, 148px) 0; }
+/* Asymmetric: headline takes ~56% of the content width, copy the rest. */
+.story-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: clamp(48px, 7vw, 112px); align-items: start; }
+/* Title inherits the site h2 typography (base.css) — only alignment and
+   margin are local, as with .presence h2. Accent uses .text-accent. */
+.story-title { margin: 0; text-align: left; }
+.story-line { display: block; }
+/* Copy sits lower than the headline's top, against its second line.
+   Paragraphs inherit the site body text (16px/1.6), muted like other sections. */
+.story-copy { padding-top: clamp(40px, 4vw, 72px); }
+.story-copy p { max-width: 41ch; color: var(--muted); }
+.story-copy p + p { margin-top: 20px; }
+
+/* ---------- What you can count on ---------- */
+.promises { background: var(--surface); }
+.promise-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 40px; }
+.promise { overflow: hidden; background: #fff; border: 1px solid var(--line); border-radius: 4px; }
+.promise h3 { margin: 24px 24px 8px; font-size: 21px; }
+.promise p { margin: 0 24px 28px; color: var(--muted); }
+.promise-scene { display: block; width: 100%; background: linear-gradient(#e3f1fb, #f8fbfe); }
+
+/* Animated parts of the scenes; keyframes are in motion.css. */
+.promise-scene text { font: 700 16px var(--font); fill: var(--ink); text-anchor: middle; }
+.promise-scene .ps-start { text-anchor: start; }
+.promise-scene .ps-term { font-size: 15px; font-weight: 500; }
+.promise-scene .ps-place { font-size: 14px; font-weight: 400; fill: var(--muted); }
+.ps-paper { fill: #fff; stroke: var(--line); }
+.ps-pen { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ps-route, .ps-flow { fill: none; stroke: var(--blue-light); stroke-width: 2; }
+.ps-flow { stroke: var(--blue); stroke-dasharray: 5 6; animation: ps-flow 2s linear infinite; }
+.ps-meet, .ps-link, .ps-tick, .ps-member { transform-box: fill-box; transform-origin: center; }
+.ps-meet { animation: ps-meet var(--loop-service) infinite; }
+.ps-link { animation: ps-link var(--loop-service) infinite; }
+.ps-tick { animation: ps-tick var(--loop-service) var(--delay) infinite backwards; }
+.ps-pointer { opacity: 0; transform-origin: 321px 89px; animation: ps-pointer var(--loop-service) infinite; }
+.ps-member { animation: ps-member var(--loop-service) var(--delay) infinite backwards; }
+.promise:not(.is-in) .promise-scene * { animation-play-state: paused; }
+
+/* ---------- Team ---------- */
+/* Pinned scroll runway: 100vh on screen + 160vh of scroll while the
+   team-table particles assemble (hooks/useTeamParticles). */
+.team-band { height: 260vh; padding: 0; }
+.team-stick { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-top: 70px; }
+.team-table { position: relative; display: grid; place-items: center; aspect-ratio: 5 / 1.7; background: url("/assets/about/team-table.svg") center / 100% auto no-repeat; }
+/* Canvas replaces the background art once the first particle frame is drawn;
+   before that (no JS, fetch pending/failed) the SVG background shows. */
+.team-table.has-particles { background-image: none; }
+.team-table-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+.team-table.has-particles .team-table-canvas { opacity: 1; }
+/* --team-photo* are set per frame by the morph hook; unset = fully visible. */
+.team-table ul { display: flex; list-style: none; opacity: var(--team-photo, 1); transform: translateY(var(--team-photo-y, 0px)); }
+.team-table li { width: clamp(56px, 7.4vw, 92px); margin-inline: -7px; animation: team-float 4s ease-in-out var(--delay) infinite alternate; }
+.team-table img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: center 20%; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 14px 28px -14px #0c192b80; }
+.team-action { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
+
+/* ---------- Where we are ---------- */
+.presence { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.presence-copy { padding: clamp(28px, 4vw, 52px); }
+.presence h2 { margin-bottom: 16px; font-size: clamp(28px, 3vw, 38px); text-align: left; }
+.presence dl { margin: 28px 0; border-top: 1px solid var(--line); }
+.presence dl > div { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.presence dt { font-weight: 700; }
+.presence dt a { text-decoration: underline; text-decoration-color: var(--blue-light); text-underline-offset: 3px; }
+.presence dd { font-size: 15px; color: var(--muted); }
+.office-status::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; background: #8aa0b8; border-radius: 50%; }
+.office-status.is-open::before { background: #1f7a55; }
+
+.route-map { position: relative; align-self: center; aspect-ratio: 960 / 880; background: url("/assets/about/geo-map.svg") center / 100% no-repeat; }
+.presence:has(.route-map) { background: linear-gradient(90deg, #fff 50%, var(--surface) 50%); }
+.route-map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.route-dots { fill: none; stroke: var(--blue); stroke-width: 4.2; stroke-linecap: round; stroke-dasharray: 0 0.011; }
+.route-comet { fill: none; stroke: #005c94; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 0.07 2; opacity: 0; }
+.route-pin { fill: var(--blue); stroke: #fff; stroke-width: 5; }
+.route-chat { position: absolute; display: flex; gap: 10px; align-items: flex-start; width: max-content; max-width: 270px; padding: 10px 14px 10px 10px; background: #fff; border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 14px 30px -18px #0c192b80; }
+.route-chat.is-kathmandu { left: 21%; top: 21.5%; }
+.route-chat.is-sydney { right: 10%; bottom: 8%; }
+.route-chat img { flex: none; width: 32px; height: 32px; object-fit: cover; object-position: top; border-radius: 50%; }
+.route-chat p { font-size: 14px; font-weight: 700; line-height: 1.4; }
+.route-chat small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+.route-progress { display: block; height: 3px; margin-top: 8px; background: var(--blue); transform-origin: left; }
+.route-done { display: block; width: max-content; margin-top: 6px; padding: 1px 8px; font-size: 12px; color: #1d6b52; background: #e6f5ee; border-radius: 4px; }
+.route-map :is(.route-comet, .route-progress, .route-done, .is-kathmandu) { animation: var(--loop-route) linear infinite paused both; }
+.route-map .route-comet { animation-name: route-comet; }
+.route-map .is-kathmandu { animation-name: route-reply; }
+.route-map .route-progress { animation-name: route-progress; }
+.route-map .route-done { animation-name: route-done; }
+.route-map.is-live :is(.route-comet, .route-progress, .route-done, .is-kathmandu) { animation-play-state: running; }
+
+@media (max-width: 900px) {
+  .story { padding: 72px 0; }
+  .story-grid { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  .story-line { display: inline; }
+  .story-copy { padding-top: 0; }
+  .story-copy p { max-width: 62ch; }
+  .presence { grid-template-columns: minmax(0, 1fr); }
+  .promise-grid { grid-template-columns: 1fr; max-width: 480px; margin-inline: auto; }
+  .presence:has(.route-map) { background: var(--surface); }
+  .presence-copy { background: #fff; }
+  .route-map { width: 100%; background-image: url("/assets/about/geo-map-small.svg"); }
+}
+@media (max-width: 560px) {
+  .team-table { aspect-ratio: auto; padding: 20px 0; background: url("/assets/about/team-table-small.svg") center / auto 100% no-repeat; }
+  .team-table ul { flex-wrap: wrap; justify-content: center; gap: 12px 0; }
+  .team-table li { width: 22%; margin-inline: 1%; }
+  .route-chat { max-width: 210px; padding: 7px 10px 7px 7px; }
+  .route-chat img { width: 24px; height: 24px; }
+  .route-chat p { font-size: 12px; }
+  .route-chat small { display: none; }
+}
+/* Phones held sideways: shrink the pinned team frame to the short screen. */
+@media (max-height: 560px) {
+  .team-stick { padding-top: 60px; }
+  .team-band h2 { font-size: 22px; margin-bottom: 10px; }
+  .team-intro { display: none; }
+  .team-action { margin-top: 12px; }
+}
+@media (min-width: 561px) and (max-height: 560px) {
+  .team-table { width: min(100%, calc((100svh - 230px) * 2.9412)); margin-inline: auto; }
+}

@@ -1,0 +1,57 @@
+.site-footer { background: var(--navy); color: #fff; padding-bottom: 48px; }
+
+/* ---------- Shoreline ---------- */
+.shore { height: clamp(108px, 15.3vw, 252px); margin-bottom: -1px; overflow: hidden; background: #fff; }
+.shore svg { display: block; width: 100%; height: 100%; }
+.shore polygon { transform: translateY(101%); transition: transform 1.1s var(--ease-rise) var(--delay); }
+.shore.is-in polygon { transform: none; }
+
+/* ---------- Logo, heading and booking button ---------- */
+.footer-cta {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 56px;
+  padding: 56px 0 72px;
+}
+.footer-cta h2 { max-width: 560px; margin: 0; font-size: clamp(32px, 4.4vw, 56px); text-align: left; }
+.footer-cta:not(.is-in) .mark path { animation: none; opacity: 0; }
+
+/* ---------- Links ---------- */
+.footer-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px; padding: 48px 0 56px; border-top: 1px solid #ffffff1a; font-size: 14px; color: #dbeaf5; }
+.footer-about p { max-width: 240px; margin-top: 12px; color: #a9bfd1; }
+/* Each column is keyed to a logo colour. */
+.footer-grid > :nth-child(2) { --accent: var(--cyan); }
+.footer-grid > :nth-child(3) { --accent: var(--mint); }
+.footer-grid > :nth-child(4) { --accent: var(--green); }
+.footer-title { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-weight: 700; color: var(--accent); }
+.footer-title::before { content: ""; width: 12px; height: 12px; background: var(--accent); transform: skewX(32deg); }
+.footer-grid ul { list-style: none; }
+.footer-grid a { display: inline-block; padding: 4px 0; }
+.footer-grid a {
+  background: linear-gradient(var(--accent), var(--accent)) 0 calc(100% - 3px) / 0 2px no-repeat;
+  transition: background-size 0.3s var(--ease-rise), color 0.3s;
+}
+.footer-grid a:hover, .footer-grid a:focus-visible { color: #fff; background-size: 100% 2px; }
+.footer-legal {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 24px;
+  border-top: 1px solid #ffffff1a;
+  font-size: 12px;
+  color: #8fa9bd;
+}
+
+@media (max-width: 800px) {
+  .site-footer { padding-bottom: 32px; }
+  .footer-cta { grid-template-columns: auto 1fr; gap: 24px; padding: 32px 0 48px; }
+  .footer-cta .mark { width: 99px; }
+  .footer-cta .btn { grid-column: 1 / -1; justify-self: start; }
+  .footer-grid { grid-template-columns: repeat(2, 1fr); gap: 32px 24px; padding: 40px 0; }
+  .footer-about { grid-column: 1 / -1; }
+}
+@media (max-width: 520px) {
+  .footer-cta { grid-template-columns: 1fr; }
+  .footer-legal { flex-direction: column; }
+}
