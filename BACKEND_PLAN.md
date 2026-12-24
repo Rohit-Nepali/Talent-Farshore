@@ -1,15 +1,19 @@
-# Backend plan (NestJS service, step by step)
+﻿# Backend plan (NestJS service, step by step)
 
-Proposed backend for the Farshore site. Nothing here is built yet. Today the
-frontend (`redesign_full/`) has no server side for forms: `/book` and
-`/for-specialists` build a `mailto:` in `src/hooks/useMailForm.ts`. This plan
-moves those two forms and the staff inbox into a **separate NestJS service in
-`backend/`**, built in small phases. Marketing pages, talent profiles and all
-copy stay static in `redesign_full/src/content`.
+Backend for the Farshore site. The repo layout is one client (`redesign_full/`,
+unchanged) and one server (`server/`, NestJS). **Phase 1 scaffold is in
+`server/`**: env validation, Prisma schema + initial migration, helmet,
+request ids, RFC 7807 error filter, health checks, throttler, dev mailer.
+Booking, applications, admin and frontend integration are not built yet;
+`/book` and `/for-specialists` still use the `mailto:` in
+`src/hooks/useMailForm.ts`. Marketing pages, talent profiles and all copy stay
+static in `redesign_full/src/content`.
 
 Start with the core: database, API, validation, auth, and security
 configuration. Add caching, queues, WebSockets, replication and sharding only
-when a trigger in section 8 is actually hit.
+when a trigger in section 8 is actually hit. Development mail uses Nodemailer
+to local Mailpit; production mail and infrastructure are discussed later and
+deliberately not configured.
 
 ## 1. Shape
 
@@ -38,29 +42,34 @@ NestJS API (single replica at first) ──▶ PostgreSQL (Prisma)
 
 NestJS 11, Node 22 LTS, TypeScript strict, Prisma 6, PostgreSQL 16.
 `class-validator` + `class-transformer` with a global `ValidationPipe`;
-`@nestjs/config` with env schema validation (fail fast at boot); `helmet`;
-`argon2`; one transactional mail SDK; `@nestjs/terminus` health checks;
-`@nestjs/swagger` behind admin auth (off in production). `@nestjs/throttler`
-for basic limits while there is one replica.
+`@nestjs/config` with env validation (fail fast at boot); `helmet`;
+`argon2`; `nodemailer` for **development only** (local Mailpit SMTP; production
+transport/provider to be decided later and throws until configured);
+`@nestjs/terminus` health checks; `@nestjs/swagger` behind admin auth (off in
+production, not installed yet). `@nestjs/throttler` for basic limits while
+there is one replica. Tests use Vitest (`node:test`-style unit tests are fine
+too).
 
 ```
-backend/
+server/
   prisma/schema.prisma, prisma/migrations/
   src/
     main.ts                  # helmet, prefix api/v1, ValidationPipe, shutdown hooks
-    config/                  # env schema + typed config
-    prisma/                  # PrismaService
-    common/                  # problem+json error filter, requestId, guards, decorators
-    health/                  # /health/live, /health/ready
-    booking/                 # controller, service, DTOs, slot-policy.ts
-    applications/            # controller, service, DTOs
-    admin/                   # auth, sessions, inbox controller
-    notifications/           # outbox processor, mail client, .ics, ICS builder
-  test/                      # unit + integration (testcontainers Postgres)
-  docker-compose.yml         # local Postgres, mailpit, api
+    app.module.ts            # config, throttler, prisma, health, notifications
+    config/env.ts            # env validation + typed values
+    prisma/                  # PrismaService/Module (global)
+    common/                  # requestId middleware, problem+json filter
+    health/                  # /health/live, /health/ready (outside /api/v1)
+    notifications/           # MailService (nodemailer → Mailpit, dev only)
+    booking/                 # phase 2: controller, service, DTOs, slot-policy
+    applications/            # phase 2: controller, service, DTOs
+    admin/                   # phase 3: auth, sessions, inbox controller
+  test/                      # Vitest unit tests (+ integration later)
+  docker-compose.yml         # local Postgres + Mailpit
+  .env.example, README.md
 ```
 
-No imports between `redesign_full/src` and `backend/src`; the contract is HTTP
+No imports between `redesign_full/src` and `server/src`; the contract is HTTP
 (OpenAPI), mirrored by a small typed client in the frontend.
 
 ## 3. Data model (phase 1)
@@ -173,13 +182,15 @@ drills, load tests, tracing, sharding.
 
 ## 7. Phases
 
-1. **Foundation and security config**: scaffold `backend/`, env validation,
-   Prisma schema + first migration, Docker Compose (Postgres, mailpit),
-   global ValidationPipe, problem+json filter, helmet, requestId, health
-   checks, shutdown hooks, DB roles, CORS/rewrite config. No public routes yet.
+1. **Foundation and security config** (scaffolded; DB roles, proxy trust env
+   and production settings later): `server/` created, env validation, Prisma
+   schema + initial migration, Docker Compose (Postgres, Mailpit), global
+   ValidationPipe, problem+json filter, helmet, requestId, health checks,
+   shutdown hooks, dev mailer. No public routes yet.
 2. **Core write path**: booking availability, `POST /bookings` (transaction +
    slot constraint + outbox + idempotency), `POST /applications`, outbox
-   processor + mail provider + `.ics`, basic rate limits, honeypot. Tests:
+   processor + dev Nodemailer (Mailpit) + `.ics`, basic rate limits, honeypot.
+   Tests:
    parallel same-slot requests → one 201, one 409; idempotent replay returns
    the first response.
 3. **Admin**: AdminUser seeding, login/logout/sessions, CSRF/origin checks,
@@ -214,9 +225,9 @@ motion).
 
 ## 9. Decisions to confirm before phase 1
 
-- Hosting for `backend/` (managed container host or VPS + Docker Compose).
-- Managed Postgres provider and backup policy.
-- Transactional mail provider and sending domain (SPF/DKIM DNS records).
-- Repo location: new top-level `backend/` folder with its own git repo (the
-  plan assumes this; it sits outside `redesign_full/`'s remote).
+- Production infrastructure (hosting, managed Postgres/backups, mail provider
+  and sending domain) is to be discussed later; dev uses Docker Compose
+  Postgres + Mailpit and Nodemailer only.
+- Repo/remote for `server/` (new top-level folder; not inside
+  `redesign_full/`'s git remote).
 - Whether MFA is needed for the first admin login.

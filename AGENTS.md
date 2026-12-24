@@ -2,7 +2,7 @@
 
 This `redesign_full/` Next.js project is the only place where features and changes are made. Everything outside it in the repo (the root HTML pages, `js/`, `css/`, `assets/`, design boards, prototypes) is reference only — read it for specs, content and patterns, never edit it unless the user explicitly asks.
 
-Conventions and the backend proposal: `../SKILL.md` (code practices) and `BACKEND_PLAN.md` (separate NestJS service in `../backend/`; nothing built yet, forms still use `useMailForm` mailto).
+Conventions and the backend proposal: `../SKILL.md` (code practices) and `BACKEND_PLAN.md` (separate NestJS service in `../server/`; phase 1 scaffold exists, forms still use `useMailForm` mailto until phase 4).
 
 <!-- BEGIN:nextjs-agent-rules -->
 
