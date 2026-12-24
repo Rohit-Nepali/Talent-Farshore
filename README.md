@@ -28,7 +28,8 @@ npm run dev   # http://localhost:3000
 There is no backend. `/book` and `/for-specialists` open the visitor's email
 app with their answers filled in (`src/hooks/useMailForm.ts`); replace the
 `mailto:` there to send them to a server. `/book?need=…` and
-`/for-specialists?role=…` prefill the forms.
+`/for-specialists?role=…` prefill the forms. The proposed backend is a
+separate NestJS service, planned in `BACKEND_PLAN.md`.
 
 ## Animation timing
 
