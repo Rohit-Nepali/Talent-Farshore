@@ -1,390 +1,222 @@
-# Backend plan (NestJS service)
+# Backend plan (NestJS service, step by step)
 
 Proposed backend for the Farshore site. Nothing here is built yet. Today the
-Next.js app in `redesign_full/` has no server side for forms: `/book` and
-`/for-specialists` build a `mailto:` in `src/hooks/useMailForm.ts`, and all
-content is static TypeScript in `src/content/`. This plan moves form
-submissions and staff workflows into a **separate NestJS service** with
-Prisma/PostgreSQL, Redis and a worker, while the marketing site stays static
-and keeps owning its own content.
+frontend (`redesign_full/`) has no server side for forms: `/book` and
+`/for-specialists` build a `mailto:` in `src/hooks/useMailForm.ts`. This plan
+moves those two forms and the staff inbox into a **separate NestJS service in
+`backend/`**, built in small phases. Marketing pages, talent profiles and all
+copy stay static in `redesign_full/src/content`.
 
-Everything below is sized for a two-form marketing site. The "when" column
-marks what is needed for launch versus what is designed for and added only
-when a trigger is hit.
+Start with the core: database, API, validation, auth, and security
+configuration. Add caching, queues, WebSockets, replication and sharding only
+when a trigger in section 8 is actually hit.
 
-## 1. System context
+## 1. Shape
 
 ```
 Visitor browser
-   │  https://farshoretalent.com  (Next.js, static pages + rewritten /api)
+   │  https://farshoretalent.com (Next.js static pages, /api/* rewritten)
    ▼
-Next.js frontend ──rewrites /api/*──▶ NestJS API (2+ replicas, no in-memory state)
-                                          │  ├─ PostgreSQL (Prisma, primary + standby)
-                                          │  ├─ Redis (cache, rate limits, queues)
-                                          │  ├─ BullMQ worker process (same image, different entrypoint)
-                                          │  ├─ mail provider (transactional email)
-                                          │  └─ calendar provider (later)
-                                          ▼
-                              Admin browser ── same-origin /api + /admin in Next
-                                              WebSocket ticket → NestJS WS gateway
+NestJS API (single replica at first) ──▶ PostgreSQL (Prisma)
+   │                                        ▲
+   └─ outbox row in same transaction ───────┘
+        │
+        ▼ every ~15s (in-process scheduler at first, separate worker later)
+   send email → mark outbox row sent
 ```
 
-- **Frontend** (`redesign_full/`): stays Next.js 16 App Router, static pages.
-  `next.config.ts` rewrites `/api/:path*` to the NestJS origin
-  (`API_ORIGIN` env, server-side only), so the browser sees one origin: no
-  CORS, cookies work, and the backend URL is never public. Alternative if a
-  CDN/edge needs to call the API directly: explicit CORS allowlist + cookie on
-  the API domain, documented but not the default.
-- **Backend** (`backend/`): new NestJS project, its own `package.json` and
-  deploy unit. It owns submissions, admin auth, jobs, webhooks and
-  notifications. It does **not** serve marketing copy, talent profiles, cases
-  or FAQs — those stay in `redesign_full/src/content`.
-- **Worker**: same NestJS codebase, `npm run worker` entrypoint with a
-  BullMQ consumer module, no HTTP port. Runs at least 2 replicas.
+- One process at first: HTTP API plus a small scheduler that processes
+  pending `OutboxEvent` rows (claim with `FOR UPDATE SKIP LOCKED`). No Redis,
+  no message broker until the volume or multi-replica need is real.
+- Frontend reaches the API only through `next.config.ts` rewrites:
+  `/api/:path*` → `${API_ORIGIN}/api/:path*` (server env, never public). Same
+  origin means no CORS and cookies just work.
+- Backend owns submissions, admin auth and notifications. It never serves
+  marketing copy, profiles, cases or FAQs.
 
-Out of scope until asked: visitor accounts, payments, CMS for marketing copy,
-applicant accounts, live calendar two-way sync, multi-tenant organisations.
+## 2. Stack and layout
 
-## 2. Stack and repo layout
-
-Node 22 LTS, NestJS 11, TypeScript strict, Prisma 6, PostgreSQL 16, Redis 7,
-BullMQ 5. DTO validation with `class-validator` + `class-transformer`
-(Nest-idiomatic; frontend keeps its own lightweight checks as UX only).
-`@nestjs/config` with schema validation at boot (fail fast on missing env).
-`@nestjs/throttler` with Redis storage, `@nestjs/terminus` for health,
-`@nestjs/swagger` for OpenAPI, `helmet`, `argon2`, one mail SDK, a circuit
-breaker (`opossum` or `cockatiel`), OpenTelemetry or Sentry for telemetry.
+NestJS 11, Node 22 LTS, TypeScript strict, Prisma 6, PostgreSQL 16.
+`class-validator` + `class-transformer` with a global `ValidationPipe`;
+`@nestjs/config` with env schema validation (fail fast at boot); `helmet`;
+`argon2`; one transactional mail SDK; `@nestjs/terminus` health checks;
+`@nestjs/swagger` behind admin auth (off in production). `@nestjs/throttler`
+for basic limits while there is one replica.
 
 ```
 backend/
   prisma/schema.prisma, prisma/migrations/
   src/
-    main.ts                 # bootstrap: helmet, prefix api/v1, ValidationPipe, shutdown hooks
-    worker.ts               # worker entrypoint (BullMQ consumers)
-    config/                 # env schema, typed config
-    prisma/                 # PrismaService (lifecycle, timeouts)
-    redis/                  # RedisModule, cache helper, throttler storage
-    common/                 # filters (RFC 7807 errors), interceptors (requestId, logging),
-                            #   guards (@Roles), decorators, idempotency, timeouts
-    health/                 # /health/live, /health/ready
-    booking/                # controller, service, DTOs, slot policy
-    applications/           # controller, service, DTOs
-    admin/                  # auth controller, sessions, inbox controller, audit
-    notifications/          # outbox processor, mail provider client, .ics builder,
-                            #   circuit breaker, BullMQ queue
-    webhooks/               # inbound provider webhook (raw body, signature verify)
-    realtime/               # admin WebSocket gateway
-    jobs/                   # retention, availability cache warm, stuck-outbox sweeper
-  test/                     # unit + integration (testcontainers) + e2e
-  docker-compose.yml        # local Postgres, Redis, mailpit, api, worker
+    main.ts                  # helmet, prefix api/v1, ValidationPipe, shutdown hooks
+    config/                  # env schema + typed config
+    prisma/                  # PrismaService
+    common/                  # problem+json error filter, requestId, guards, decorators
+    health/                  # /health/live, /health/ready
+    booking/                 # controller, service, DTOs, slot-policy.ts
+    applications/            # controller, service, DTOs
+    admin/                   # auth, sessions, inbox controller
+    notifications/           # outbox processor, mail client, .ics, ICS builder
+  test/                      # unit + integration (testcontainers Postgres)
+  docker-compose.yml         # local Postgres, mailpit, api
 ```
 
-Existing frontend constraints apply unchanged (`redesign_full/AGENTS.md`,
-`SKILL.md`): no cross-folder imports between `redesign_full/src` and
-`backend/src`; the contract is HTTP/OpenAPI, documented DTOs mirrored in a
-small typed client in the frontend.
+No imports between `redesign_full/src` and `backend/src`; the contract is HTTP
+(OpenAPI), mirrored by a small typed client in the frontend.
 
-## 3. Data model (Prisma + raw SQL where Prisma can't express it)
+## 3. Data model (phase 1)
 
-Use UUIDv7 (time-ordered) primary keys, `timestamptz` for time, enums for
-status, and migrations only (`prisma migrate deploy` in deploy; never
-`db push` in prod).
+Prisma migrations only (`prisma migrate deploy`; never `db push` on shared
+databases). UUIDv7 ids, `timestamptz`, enums for status. Tables:
 
-```
-BookingRequest
-  id            uuid pk
-  name          text
-  email         citext            -- normalized lower-case, unique per open request? no, just indexed
-  company       text
-  teamSize      enum(1_10, 11_50, 51_200, 200_PLUS)
-  need          text              -- "Role, skills or project"
-  startPref     enum(ASAP, ONE_TWO_MONTHS, EXPLORING)
-  slotStart     timestamptz null  -- null = flexible time
-  timeZone      text
-  status        enum(NEW, HANDLED, CANCELLED)
-  idempotencyKey uuid null
-  ipHash        text null         -- salted hash, never raw IP
-  createdAt, updatedAt, handledAt, cancelledAt
+- `BookingRequest` — name, email, company, teamSize, need, startPref,
+  slotStart (null = flexible), timeZone, status (`NEW`/`HANDLED`/`CANCELLED`),
+  timestamps, `ipHash` (salted hash, never raw IP).
+  Indexes: `(status, createdAt desc)`, `(createdAt desc)`, `(email)`.
+- `BookingSlot` — `slotStart` unique, `bookingId` unique FK. The unique
+  constraint is what prevents double-booking: in one transaction insert slot
+  hold (P2002 → 409 "that time was just taken") + request + outbox row.
+  Cancelling deletes the hold row.
+- `OutboxEvent` — `type`, `payload jsonb`, `status`, `attempts`,
+  `availableAt`, `lastError`, timestamps. Index `(status, availableAt)`.
+- `IdempotencyKey` — key + route unique, request hash, stored response,
+  expires 24h. Replay returns the stored response; same key with different
+  body → 422.
+- `SpecialistApplication` — name, email, role, profileUrl, status
+  (`NEW`/`HANDLED`), timestamps; same indexes as bookings.
+- `AdminUser` (email unique, argon2id hash, role) and `AdminSession` (hashed
+  token unique, userId, expiresAt, lastSeenAt, ipHash, userAgent).
 
-  @@index([status, createdAt(sort: Desc)])
-  @@index([createdAt(sort: Desc)])
-  @@index([email])
+Slot constants (call length, step, notice, horizon, closed dates) stay in
+`src/content/booking.ts`; `backend` keeps `booking/slot-policy.ts` with the
+same values and a test asserts both lists match. Add
+`GET /api/v1/booking/config` if the frontend ever needs the backend's copy.
 
-BookingSlot                     -- one row per held time; unique slotStart = no double booking
-  slotStart     timestamptz pk
-  bookingId     uuid unique fk → BookingRequest
-  createdAt
+Deferred: partitioning, read replicas and sharding (triggers in section 8).
 
-SpecialistApplication
-  id, name, email, role, profileUrl
-  status        enum(NEW, HANDLED)
-  createdAt, updatedAt, handledAt
-  -- same indexes as BookingRequest
+## 4. API (phase 1–2)
 
-AdminUser
-  id, email unique, passwordHash (argon2id), role enum(ADMIN, STAFF),
-  createdAt, disabledAt null
+Prefix `/api/v1`. Errors are RFC 7807 `application/problem+json` (`type`,
+`title`, `status`, `code`, `detail`, `fieldErrors?`, `requestId`) from one
+global filter. Cursor pagination on admin lists.
 
-AdminSession
-  id uuid pk, tokenHash text unique, userId fk, expiresAt, lastSeenAt,
-  ipHash, userAgent, createdAt
-  @@index([userId]) @@index([expiresAt])
-
-OutboxEvent                     -- transactional outbox for all external side effects
-  id, type enum(BOOKING_CREATED, APPLICATION_CREATED, ADMIN_NOTIFY, ...),
-  payload jsonb, status enum(PENDING, SENT, FAILED),
-  attempts int default 0, availableAt timestamptz, lastError text null,
-  createdAt, processedAt null
-  @@index([status, availableAt])
-
-WebhookEvent                    -- inbound provider events, dedupe + audit
-  id, provider, providerEventId unique, payload jsonb, receivedAt, processedAt null
-
-AuditLog                        -- admin actions (login, status change, cancel)
-  id, actorId, action, targetType, targetId, meta jsonb, createdAt
-```
-
-- **Slot conflict handling** is a DB constraint, not a lock: within one
-  `prisma.$transaction`, insert `BookingSlot` (P2002 unique violation → 409
-  "time just taken") then the `BookingRequest`, then the outbox row. No
-  distributed lock is needed and replicas stay stateless.
-- Christmas/closed dates, call length, step, notice window and horizon remain
-  in `redesign_full/src/content/booking.ts`; the backend keeps a copy of the
-  same constants in `booking/slot-policy.ts` and a test asserts the two lists
-  match. Move them to the backend and expose them via `GET /api/v1/booking/config`
-  the first time they change without a deploy.
-- **Indexing**: every list query has an index (`status, createdAt desc` for
-  admin filters; `createdAt desc` for the unfiltered inbox); FK columns are
-  indexed; partial/expression indexes only with a measured slow query. Add
-  `pg_trgm` GIN indexes on name/email only when admin search needs them.
-- **Partitioning**: not on day 1. Trigger: either submissions table over ~5M
-  rows or old rows slowing admin queries. Then convert `BookingRequest` /
-  `SpecialistApplication` to monthly `RANGE` partitions on `createdAt` by raw
-  SQL migration (PK becomes `(id, createdAt)`; note FKs from `BookingSlot`
-  would reference a composite key — simpler to partition `AuditLog` and
-  `OutboxEvent` first, archive-then-delete monthly).
-- **Replication**: managed Postgres primary + standby; Prisma points at the
-  primary. Read replica added only for admin/reporting reads (separate Prisma
-  client or read-replica extension); booking writes and slot checks always
-  primary. Failover is the managed provider's job; app uses pooled URL with
-  `connection_limit` tuned and reconnects on failover.
-- **Sharding**: deliberately not built (data is tiny and single-region).
-  The design keeps the door open: UUID keys (no sequences), no cross-table
-  transaction needs beyond booking+slot+outbox, and all queries filter by
-  time/status. If it ever dominates: partition first, then Citus or a
-  region-based database split for the write path. Documented so it is a
-  conscious later step, not an accident.
-- **Retention**: job anonymises/deletes bookings and applications older than
-  24 months (configurable), deletes expired sessions and sent outbox rows;
-  audit log retained longer, no message bodies where avoidable.
-
-## 4. REST API (versioned, predictable errors)
-
-Global prefix `api/v1`, URI versioning. Every error is RFC 7807
-`application/problem+json` with `type`, `title`, `status`, `code`, `detail`,
-`fieldErrors?`, `requestId`. Errors come from a global filter; controllers
-never return raw Nest exception shapes. Pagination is cursor-based
-(`?cursor=&limit=`) with a max limit.
-
-| Method | Path | Auth | Purpose |
+| Method | Path | Auth | Notes |
 |---|---|---|---|
-| GET | `/api/v1/booking/config` | public | Call length, step, notice, horizon, closed dates, time zones (phase 1 can omit; frontend already has constants) |
-| GET | `/api/v1/booking/availability?from&to` | public, rate-limited | Taken/open slot starts in range (epoch ms); server-authoritative |
-| POST | `/api/v1/bookings` | public, rate-limited, idempotency key | Create request + hold slot; 201 `{ id }`, 409 on taken slot, 422 validation |
-| POST | `/api/v1/applications` | public, rate-limited, idempotency key | Create specialist application; 201 `{ id }` |
-| POST | `/api/v1/admin/auth/login` | public, rate-limited | Set HttpOnly session cookie |
-| POST | `/api/v1/admin/auth/logout` | admin | Revoke session |
-| GET | `/api/v1/admin/requests?type=&status=&cursor=&limit=` | admin | Inbox list (bookings + applications) |
-| GET | `/api/v1/admin/requests/:id` | admin | Full detail |
-| PATCH | `/api/v1/admin/requests/:id` | admin + CSRF check | status `HANDLED`, cancel booking (frees slot) |
-| POST | `/api/v1/admin/realtime/ticket` | admin | Short-lived ticket for the WS handshake |
-| GET | `/health/live`, `/health/ready` | none | Orchestrator probes (not under `/api`, not cached) |
-| POST | `/webhooks/mail` | signed | Provider delivery/bounce events (phase 2) |
+| GET | `/api/v1/booking/availability?from&to` | public, limited | Server-authoritative taken/free slot starts |
+| POST | `/api/v1/bookings` | public, limited, `Idempotency-Key` | 201 `{id}`; 409 slot taken; 422 validation |
+| POST | `/api/v1/applications` | public, limited, `Idempotency-Key` | 201 `{id}`; 422 validation |
+| POST | `/api/v1/admin/auth/login` / `logout` | public / admin | Sets/revokes session cookie |
+| GET | `/api/v1/admin/requests` | admin | Inbox list, cursor + status filter |
+| GET | `/api/v1/admin/requests/:id` | admin | Detail |
+| PATCH | `/api/v1/admin/requests/:id` | admin + origin check | `HANDLED`, or cancel booking (frees slot) |
+| GET | `/health/live`, `/health/ready` | none | Liveness; readiness checks DB |
 
-- **Idempotency**: clients send `Idempotency-Key: <uuid>` generated once per
-  submit attempt and reused on retries. Stored in DB (`IdempotencyKey` table:
-  key + route unique, request hash, status, response body, expires 24h);
-  replay returns the stored response, same key with different body → 422.
-  Redis may front it, DB is the durable source.
-- **Client retry policy**: frontend retries only network/5xx on POST with the
-  same key, exponential backoff (e.g. 3 tries, 300 ms base, jitter); never
-  retries 4xx; 429 shows "too many requests, try again in ..." using
-  `Retry-After`.
-- **Webhooks (inbound)**: verify provider signature against raw body before
-  parsing (body-parser raw for that route), reject stale timestamps, dedupe on
-  `providerEventId`, process idempotently. Outbound webhooks/CRM are phase 4
-  and follow the same signed delivery + retry + dead-letter pattern.
-- **WebSockets**: admin-only namespace `/admin` using Socket.IO or `ws`
-  behind Nest gateway; handshake authenticated with a 60-second single-use
-  ticket obtained over REST (cross-origin cookie-free handshake), rooms by
-  role. Events: `submission.created`, `submission.updated`. Nothing is sent to
-  public visitors, so no WS attack surface for the marketing site. If hosting
-  cannot keep idle WS open, admin falls back to polling the inbox endpoint.
-- **OpenAPI**: Swagger generated and served behind admin auth in staging,
-  disabled in production; the frontend's typed API client is checked against
-  it in CI (handwritten types acceptable until a generated client is worth it).
+Deferred: WebSockets (admin polls first), inbound webhooks, outbound CRM
+webhooks, calendar API sync, OpenAPI-generated client.
 
-## 5. Resilience
+## 5. Security baseline (do in phase 1, before any public traffic)
 
-| Concern | Decision | When |
-|---|---|---|
-| Stateless replicas | API runs ≥2 replicas; no in-memory rate limits/sessions/cache; all shared state in Postgres/Redis | launch |
-| Health checks | `/health/live` process only; `/health/ready` checks DB (`SELECT 1`), Redis ping, queue reachability, migration applied; short timeouts; container probes wired; graceful shutdown drains HTTP and closes Prisma/Redis/BullMQ | launch |
-| Timeouts | HTTP server request timeout, DB `statement_timeout` + Prisma connect timeout, Redis command timeout, mail/calendar client timeouts (e.g. 5 s connect / 10 s total), BullMQ job timeout; fetch uses AbortSignal | launch |
-| Retries | Worker retries outbound mail/calendar with exponential backoff + jitter, max 5 attempts, then `FAILED` + dead-letter (kept for inspection + alert). DB serialization/deadlock failures retried once or twice; validation/4xx never retried. Frontend retry only with idempotency key | launch |
-| Circuit breaker | Per external provider (mail, calendar), from the worker: open after N consecutive failures, half-open probe, while open jobs stay in outbox/queue and release later | launch |
-| Idempotency | `Idempotency-Key` on POSTs + DB unique constraints; consumers idempotent (mark outbox row, provider message id dedupe) so at-least-once delivery never double-sends | launch |
-| Rate limiting | Global + per-route limits in Redis by hashed IP + route: bookings/applications 5 per 10 min, login 5 per min with backoff/lockout, availability 60 per min; 429 + `Retry-After`; trust exactly configured proxy hops so `X-Forwarded-For` can't be spoofed; honeypot field + optional Turnstile verified server-side on bot traffic | launch |
-| Redundancy / failover | Managed Postgres HA and Redis with replica/persistence, ≥2 API + ≥2 worker replicas, rolling deploys, strategy: DB first then async side effects (outbox) so a mail outage never loses a booking; static Next site keeps rendering with friendly error copy if the API is down | launch (managed tiers) |
-| Backpressure | Queue concurrency limits, body size limit (e.g. 100 KB), DB pool size, request timeouts | launch |
-| Failure drills | Staging: stop Redis, kill primary, force provider 500s, duplicate webhooks, parallel same-slot booking; verify health, 409, no lost rows, alert fires | phase 3 |
-| Backups / DR | Managed automated backups + PITR, documented restore runbook, restore tested on a schedule; RPO/RTO recorded | before prod |
-
-## 6. Security
-
-- **Transport**: TLS everywhere (site, API, WS), HSTS at the proxy, secure
-  cookies, no mixed content; TLS to managed Postgres/Redis enforced.
-- **At rest**: managed disk/backup encryption; secrets in the host's secret
-  manager, never in the repo; `.env` only for local. Env validated at boot.
-- **Authentication**: admin only. Argon2id password hashes, opaque session
-  token stored hashed (`AdminSession.tokenHash`) in an HttpOnly, Secure,
-  SameSite=Strict cookie, rotated on login, idle + absolute expiry (e.g. 8 h),
-  revocable; failed logins throttled and backed off. TOTP MFA added when more
-  than one staff login exists. No public-user auth exists.
-- **Authorization**: deny-by-default guard; `@Roles(ADMIN)` / `@Public()`
-  explicit decorators; STAFF can view/mark handled, ADMIN can cancel and
-  manage users; every admin mutation writes `AuditLog`.
-- **CSRF**: SameSite=Strict cookie plus `Origin`/`Referer` check on mutations
-  and a double-submit token on admin forms; public POST endpoints are
-  CSRF-exempt by design (no ambient auth, protected by rate limit + honeypot).
-- **Validation / injection**: global `ValidationPipe` with
-  `whitelist: true, forbidNonWhitelisted: true`; length caps on every text
-  field; `profileUrl` restricted to http(s); control characters stripped;
-  Prisma parameterized queries only (`$queryRaw` via `Prisma.sql` when
-  unavoidable); React escapes output; no HTML built from user input on the
-  backend (ICS is generated from sanitized text).
-- **Headers and exposure**: `helmet`, no `X-Powered-By`, Swagger off in prod,
-  stack traces never returned, API origin not advertised in the static site.
-- **Network boundaries**: Postgres/Redis only on the private network, reachable
-  from API/worker security group only; API behind the load balancer/proxy;
-  separate DB roles (runtime role has DML only, migration role has DDL);
-  egress allowlist to mail provider (and calendar later) with static egress IPs
-  where the provider requires it; no public admin hostnames.
-- **Secrets and dependencies**: least-privilege provider keys, rotation plan,
-  lockfile committed, `npm audit` in CI, minimal non-root container image,
-  patched deployments. Provider webhook secrets verified per request.
+- **Secrets/config**: all secrets from env validated at boot, never in the
+  repo or client bundle; `.env` only local; least-privilege DB roles (runtime
+  role DML only, migration role DDL).
+- **Transport / network**: HTTPS at the proxy, HSTS, secure cookies; Postgres
+  on the private network reachable only from the API security group; no
+  public DB/admin hostnames.
+- **Input**: global `ValidationPipe` (`whitelist`, `forbidNonWhitelisted`),
+  length caps on every field, URL restricted to http(s), control chars
+  stripped; Prisma parameterized queries only (`$queryRaw` via `Prisma.sql`
+  if ever needed); React escapes output; do not build HTML from user input.
+- **Headers**: `helmet`, no `X-Powered-By`, no stack traces in responses,
+  body size limit, trust exactly the configured proxy hops so
+  `X-Forwarded-For` cannot be spoofed. Swagger off in production.
+- **Admin auth**: argon2id password hash, opaque session token stored hashed
+  in an HttpOnly + Secure + SameSite=Strict cookie, rotated on login, idle and
+  absolute expiry, revocable; failed logins throttled. No public-user auth.
+- **Admin authorization**: deny by default, explicit `@Public()` / `@Roles()`;
+  CSRF = SameSite=Strict + `Origin` check + double-submit token on mutations.
+  Every admin mutation writes an `AuditLog` row (phase 2).
+- **Rate limits**: per-IP + route on public POSTs and login (e.g. bookings and
+  applications 5 per 10 min, login 5 per min with backoff), availability 60
+  per min; 429 + `Retry-After`. With one replica, `@nestjs/throttler`
+  in-memory is acceptable plus edge/proxy limits; move to a shared store when
+  replicas > 1. Add a honeypot field (and Turnstile server-side only if spam
+  appears).
 - **Privacy**: collect only the fields the forms ask for; store salted hashed
-  IP, never logs with name/email/message bodies (log ids + requestId); admin
-  inbox access restricted; retention job in section 3; privacy notice covers
-  the new storage and the data is deletable on request (Australian Privacy
-  Principles). Error tracking scrubs PII.
+  IPs; logs carry ids/requestId only, never names, emails, message bodies or
+  IPs; error reporting scrubs PII. A retention job deletes/anonymises
+  submissions older than 24 months (configurable) once phase 2 ships.
 
-## 7. Caching strategies
+## 6. Resilience baseline (keep small, phase 1)
 
-- **Marketing pages**: unchanged — Next.js static/server rendering in
-  `redesign_full/`; the backend never caches or serves copy.
-- **Cache-aside in Redis** for `/booking/availability` and `/booking/config`:
-  key includes the month/timezone/step (`avail:{rangeKey}:{policyVersion}`),
-  TTL 60 s with ±10% jitter to avoid stampedes, explicit invalidation of the
-  affected range on booking create/cancel/handle. Cache is optional: on Redis
-  miss/error, compute from Postgres and serve (degrade open); never fail a
-  booking because the cache is down.
-- **Stampede protection**: single-flight lock (`SET NX PX`) around recompute
-  for a hot key; stale-while-revalidate acceptable for availability.
-- **What is never cached**: admin session checks, inbox lists, personal
-  data, idempotency responses in a shared key without scoping, anything
-  authenticated (set `Cache-Control: private, no-store` on admin responses).
-- **HTTP caching**: public GET responses may send short `Cache-Control:
-  public, max-age=15` only if the Next rewrite doesn't add session cookies;
-  otherwise no-store and rely on Redis. Admin responses always `no-store`.
-- **TTL table** (documented in code): availability 60 s, config 5 min, cache
-  misses negative-cached only for closed slots, rate limit windows per rule,
-  WS tickets 60 s, idempotency 24 h, sessions per expiry.
-- **Invalidation**: write-through invalidation on mutation (delete availability
-  keys) rather than TTL-only; versioned policy key so a closed-dates change
-  in code invalidates old entries automatically.
-- **Client side**: optimistic slot list from the shared constants, then
-  reconciled with the API response; no client caching of admin data; SWR/
-  React Query only if the frontend grows polling views (see WS fallback).
+- **Health**: `/health/live` (process) and `/health/ready` (DB ping, migrations
+  applied); graceful shutdown closes HTTP and Prisma cleanly.
+- **Timeouts**: HTTP server timeout, Prisma connect/statement timeouts, mail
+  client timeout (~10 s) via `AbortSignal`; queue/outbox rows never block a
+  request.
+- **No lost submissions**: request + slot hold + outbox row in one DB
+  transaction. Mail failure never rolls back the booking; the outbox retries
+  with exponential backoff (e.g. max 5 attempts), then stays `FAILED` with
+  `lastError` for inspection. Process pending outbox rows on a short interval
+  (claim with `SKIP LOCKED`).
+- **Retries and idempotency**: client retries only network/5xx on POSTs and
+  reuses the same `Idempotency-Key` (exponential backoff + jitter); never
+  retries 4xx. Webhook/worker consumers idempotent (mark outbox row, unique
+  keys) so at-least-once never double-sends.
+- **Rate limiting / abuse** per section 5; validation errors never retried.
+- **Logs**: structured JSON with `requestId`, route, status, duration, error
+  code — no PII. Minimal metrics/alerts at first: 5xx rate, readiness
+  failures, outbox `FAILED` > 0.
+- **Backups**: managed automatic backups + a documented restore test before
+  launch.
 
-## 8. Observability and operations
+Deferred to section 8: circuit breaker, Redis/BullMQ, replicas, failure
+drills, load tests, tracing, sharding.
 
-- Structured JSON logs (`requestId`, route, status, duration, error code;
-  no PII), request-id middleware propagated to worker jobs and outbox rows.
-- HTTP metrics (latency p50/p95, 4xx/5xx), queue depth, outbox failures,
-  circuit state, DB pool saturation; alerts on 5xx rate, readiness failures,
-  outbox FAILED > 0, queue depth growth, login failures spike.
-- Traces via OpenTelemetry (HTTP → DB → queue → worker) if the host supports
-  it; Sentry for exceptions with PII scrubbing.
-- Admin audit log queryable; daily health report optional.
-- Runbooks: restore DB, rotate secrets, replay dead-letter, pause worker,
-  rotate session secret (invalidate all sessions).
+## 7. Phases
 
-## 9. Testing, CI, deployment
+1. **Foundation and security config**: scaffold `backend/`, env validation,
+   Prisma schema + first migration, Docker Compose (Postgres, mailpit),
+   global ValidationPipe, problem+json filter, helmet, requestId, health
+   checks, shutdown hooks, DB roles, CORS/rewrite config. No public routes yet.
+2. **Core write path**: booking availability, `POST /bookings` (transaction +
+   slot constraint + outbox + idempotency), `POST /applications`, outbox
+   processor + mail provider + `.ics`, basic rate limits, honeypot. Tests:
+   parallel same-slot requests → one 201, one 409; idempotent replay returns
+   the first response.
+3. **Admin**: AdminUser seeding, login/logout/sessions, CSRF/origin checks,
+   RBAC, inbox endpoints, audit log, retention job.
+4. **Frontend integration**: Next rewrite, `useSubmit` hook replacing
+   `useMailForm` in `BookingReview` and `ApplyForm` with pending/400/409/429/
+   success states, `/admin` noindex UI in Next calling the admin API, remove
+   the "no backend" mailto copy for those two forms (keep direct
+   `CONTACT_EMAIL` as fallback line).
+5. **Later, only on triggers**: add what section 8 asks for, one at a time,
+   updating this plan first.
 
-- Unit: slot policy, DTO validation, idempotency replay, outbox state machine,
-  rate-limit keys, ICS output, pricing of time zones/closed dates.
-- Integration: Prisma against a real Postgres and Redis via testcontainers;
-  HTTP e2e with Nest testing module; concurrency test: two parallel
-  `POST /bookings` for one slot → exactly one 201 and one 409.
-- Contract: OpenAPI snapshot checked in CI; frontend typed client compiles
-  against it.
-- Load/soak (phase 3): k6 script on availability + booking (valid, invalid,
-  conflict), verify limits and latency; failure drills in section 5.
-- CI: lint, typecheck (`tsc --noEmit`), tests, Prisma migrate diff check,
-  Docker build, dependency scan.
-- Environments: local (docker compose: Postgres, Redis, mailpit, api, worker),
-  staging (own DB/Redis/providers, seeded admin, Swagger on behind auth),
-  production. Migrations are backward-compatible (expand/contract) and run as
-  a release step before new replicas roll; zero-downtime rolling deploy;
-  worker deploys independently.
+Each phase ends with `backend` `npm run lint`, `npm run build`,
+`npx tsc --noEmit`, `npx prisma validate`, `npm test`, plus in `redesign_full`
+`npm run lint`, `npm run build` and a browser pass (desktop, mobile, reduced
+motion).
 
-## 10. Frontend integration (redesign_full changes, kept small)
+## 8. Only when a trigger is hit
 
-- `next.config.ts`: rewrite `/api/:path*` → `${API_ORIGIN}/api/:path*` (and
-  `/webhooks` is backend-only, never proxied). `API_ORIGIN` server env only.
-- `src/hooks/useMailForm.ts` → keep `mailEntries`; replace `openMail` /
-  `useMailForm` with `useSubmit(endpoint, subject)` that sends JSON with an
-  idempotency key, handles pending/error/409/429/success. Callers:
-  `BookingReview`, `ApplyForm`; `MailFormFooter` shows the new states and
-  keeps the direct `CONTACT_EMAIL` fallback.
-- `BookingFlow`: server-authoritative slot list (get from `/booking/availability`,
-  client constants only for initial render), on 409 return to the time step
-  and refresh, success advances to `BookingDone` with "check your inbox".
-- Admin: `/admin` route in Next (client components calling the proxied admin
-  API; cookie is same-origin) with login, inbox list, detail, status actions,
-  live updates over the WS ticket, polling fallback; `noindex` metadata and
-  no nav/footer links.
-- Remove the "no backend" copy from `MailFormFooter`, `BookingDone` and
-  `README.md` once phase 1 ships; the transfer is not done until the mailto
-  path is gone for the two forms.
+| Need | Trigger | Then add |
+|---|---|---|
+| Shared rate limits / cache | API replicas > 1 or repeated availability recompute | Redis for throttler storage + short cache-aside on `/booking/availability` (60 s TTL, jitter, invalidate on booking/cancel; fall back to Postgres on Redis error). Never cache admin/session/personal data |
+| Job queue | Outbox polling too slow or worker must scale alone | BullMQ on Redis for mail/calendar, separate worker entrypoint, dead-letter list; outbox row remains the durable source |
+| Live admin inbox | Staff refresh is not enough | WebSocket gateway with short-lived ticket from REST; polling stays as fallback |
+| Provider instability | Mail provider outages cause repeated failed attempts | Circuit breaker around mail/calendar clients |
+| Provider events / CRM | Bounces need handling or a CRM needs submissions | Signed inbound webhook endpoint (raw body, dedupe table); outbound webhook with retry |
+| Higher availability | Uptime requirement beyond one replica | ≥2 stateless API replicas + load balancer; managed Postgres HA/failover; scheduled backup restore test |
+| Larger read load | Admin/reporting queries slow on primary | Read replica for admin reads; primary for booking writes and slot checks |
+| Large tables | Submissions over ~5M rows or admin queries slow | Monthly partitioning on `createdAt` (raw SQL migration), archive/delete first |
+| Sharding | Not planned; data is small and single-region | Keep UUIDv7 ids and time/status-indexed queries so a region split stays possible; only act when a real threshold is measured |
+| Calendar sync | Staff want bookings in Google Calendar | Google Calendar API sync job from outbox |
 
-## 11. Phases (each ends lint + build + tests + manual pass)
+## 9. Decisions to confirm before phase 1
 
-1. **Scaffold + booking/application write path**: NestJS project, Prisma
-   schema/migrations, DTOs, config validation, availability + booking +
-   applications endpoints, slot constraint, idempotency, rate limiting,
-   health, request timeouts, outbox + worker + mail provider + circuit
-   breaker, structured logs. Frontend submit hook + booking/apply integration
-   and Next rewrite.
-2. **Admin**: AdminUser/AdminSession, login/logout, roles, CSRF checks, inbox
-   endpoints, audit log, `/admin` UI, WebSocket gateway + ticket + polling
-   fallback, inbound mail webhook (bounces/complaints).
-3. **Hardening and performance**: Redis availability cache + invalidation,
-   read replica if needed, load tests, failure drills, alerts/dashboards,
-   backup restore test, retention job, privacy notice and PII review.
-4. **Scaling / integrations, only when triggered**: calendar API sync,
-   outbound CRM webhook with signed delivery, table partitioning, capacity > 1
-   per slot, config moved from code to DB, sharding evaluation.
-5. **Decommission mailto** for both forms; update docs and this plan.
-
-## 12. Decisions the user must confirm
-
-- Hosting for `backend/` (managed container host vs VPS + Docker Compose) and
-  managed Postgres + Redis provider; a plain container host keeps NestJS'
-  long-lived connections and WebSockets happy.
-- Transactional mail provider and sending domain (DNS SPF/DKIM records needed).
-- Repo location: a new top-level `backend/` folder with its own git repo (the
-  plan assumes this; it is outside `redesign_full/`'s git remote).
-- Admin seeded staff accounts and whether MFA is needed immediately.
-- Retention period for submissions (proposed 24 months).
+- Hosting for `backend/` (managed container host or VPS + Docker Compose).
+- Managed Postgres provider and backup policy.
+- Transactional mail provider and sending domain (SPF/DKIM DNS records).
+- Repo location: new top-level `backend/` folder with its own git repo (the
+  plan assumes this; it sits outside `redesign_full/`'s remote).
+- Whether MFA is needed for the first admin login.
