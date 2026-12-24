@@ -1,12 +1,14 @@
 ﻿# Backend plan (NestJS service, step by step)
 
 Backend for the Farshore site. The repo layout is one client (`redesign_full/`,
-unchanged) and one server (`server/`, NestJS). **Phase 1 scaffold is in
-`server/`**: env validation, Prisma schema + initial migration, helmet,
-request ids, RFC 7807 error filter, health checks, throttler, dev mailer.
-Booking, applications, admin and frontend integration are not built yet;
-`/book` and `/for-specialists` still use the `mailto:` in
-`src/hooks/useMailForm.ts`. Marketing pages, talent profiles and all copy stay
+unchanged) and one server (`server/`, NestJS). **Phase 1 and phase 2 are in
+`server/`**: env validation, Prisma schema + initial migration with indexes,
+helmet, request ids, RFC 7807 error filter, health checks, throttler, dev
+mailer, booking availability, `POST /bookings`, `POST /applications`
+(transaction + slot constraint + outbox + idempotency + honeypot) and the
+outbox poller sending Mailpit mail/ICS. Admin auth/inbox and frontend
+integration are not built yet; `/book` and `/for-specialists` still use the
+`mailto:` in `src/hooks/useMailForm.ts`. Marketing pages, talent profiles and all copy stay
 static in `redesign_full/src/content`.
 
 Start with the core: database, API, validation, auth, and security
@@ -96,9 +98,14 @@ databases). UUIDv7 ids, `timestamptz`, enums for status. Tables:
   token unique, userId, expiresAt, lastSeenAt, ipHash, userAgent).
 
 Slot constants (call length, step, notice, horizon, closed dates) stay in
-`src/content/booking.ts`; `backend` keeps `booking/slot-policy.ts` with the
+`src/content/booking.ts`; `server` keeps `booking/slot-policy.ts` with the
 same values and a test asserts both lists match. Add
 `GET /api/v1/booking/config` if the frontend ever needs the backend's copy.
+
+Indexing rule: every admin list/filter query has a matching composite index
+(`status, createdAt desc`), lookups use unique keys, and each new column/query
+ships with an index in `schema.prisma` + a migration. `IdempotencyKey` and
+`OutboxEvent` also carry expiry/status indexes for cleanup and polling.
 
 Deferred: partitioning, read replicas and sharding (triggers in section 8).
 
@@ -187,12 +194,13 @@ drills, load tests, tracing, sharding.
    schema + initial migration, Docker Compose (Postgres, Mailpit), global
    ValidationPipe, problem+json filter, helmet, requestId, health checks,
    shutdown hooks, dev mailer. No public routes yet.
-2. **Core write path**: booking availability, `POST /bookings` (transaction +
-   slot constraint + outbox + idempotency), `POST /applications`, outbox
-   processor + dev Nodemailer (Mailpit) + `.ics`, basic rate limits, honeypot.
-   Tests:
-   parallel same-slot requests → one 201, one 409; idempotent replay returns
-   the first response.
+2. **Core write path** (implemented in `server/`): booking availability,
+   `POST /bookings` (transaction + slot constraint + outbox + idempotency +
+   honeypot), `POST /applications`, outbox poller + dev Nodemailer (Mailpit) +
+   `.ics`, basic rate limits. Unit tests cover slot policy mirror, ICS and
+   idempotency hashing; integration tests (parallel same-slot → one 201, one
+   409; idempotent replay; availability) run when `TEST_DATABASE_URL` points
+   at a migrated database.
 3. **Admin**: AdminUser seeding, login/logout/sessions, CSRF/origin checks,
    RBAC, inbox endpoints, audit log, retention job.
 4. **Frontend integration**: Next rewrite, `useSubmit` hook replacing
