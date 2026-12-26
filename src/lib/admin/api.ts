@@ -1,7 +1,7 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
-import type { AdminSession, PermissionKey } from "./types";
+import type { AdminSession, OverviewCounts, PermissionKey } from "./types";
 
 /** Server-side reads. Changes go through request.ts in the browser, which the API's Origin and CSRF checks need. */
 const API_ORIGIN = process.env.API_ORIGIN ?? "http://localhost:8000";
@@ -31,5 +31,7 @@ export const getSession = cache(async (): Promise<AdminSession> => {
   const { user, permissions } = await adminGet<AdminSession>("/auth/me");
   return { user, permissions };
 });
+
+export const getOverview = cache(() => adminGet<OverviewCounts>("/overview"));
 
 export const can = (session: AdminSession, permission: PermissionKey) => session.permissions.includes(permission);

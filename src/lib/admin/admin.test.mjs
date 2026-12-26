@@ -1,0 +1,50 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { axisTicks, countByRun, shiftDay } from "./days.ts";
+import { walk } from "./walk.ts";
+
+/** A pretend API over rows 1…total, newest (1) first, `size` to a page. */
+const api = (total, size) => {
+  const rows = Array.from({ length: total }, (_, index) => ({ id: String(index + 1) }));
+  return async (cursor) => {
+    const start = cursor ? Number(cursor) : 0;
+    const items = rows.slice(start, start + size);
+    return { items, nextCursor: start + size < total ? items.at(-1).id : null };
+  };
+};
+const ids = ({ items }) => items.map(({ id }) => Number(id));
+const never = () => false;
+const even = ({ id }) => Number(id) % 2 === 0;
+
+test("walk: paging through a filter returns every match once", async () => {
+  const load = api(47, 5);
+  const seen = [];
+  let cursor;
+  do {
+    const page = await walk({ load, cursor, limit: 4, keep: even, past: never });
+    seen.push(...ids(page));
+    cursor = page.nextCursor;
+  } while (cursor);
+  assert.deepEqual(seen, Array.from({ length: 23 }, (_, index) => (index + 1) * 2));
+});
+
+test("walk: no next page when the last match fills the limit", async () => {
+  assert.deepEqual(await walk({ load: api(5, 5), limit: 2, keep: even, past: never }), { items: [{ id: "2" }, { id: "4" }], nextCursor: null });
+});
+
+test("walk: stops at old rows, and hands over a cursor when out of reads", async () => {
+  assert.deepEqual(ids(await walk({ load: api(50, 5), keep: () => true, past: ({ id }) => Number(id) > 7 })), [1, 2, 3, 4, 5, 6, 7]);
+  assert.deepEqual(await walk({ load: api(50, 5), limit: 3, keep: never, past: never }), { items: [], nextCursor: "25" });
+});
+
+test("days: shifting crosses months, and runs count only their own days", () => {
+  assert.equal(shiftDay("2026-03-01", -1), "2026-02-28");
+  assert.deepEqual(countByRun(["2026-01-01", "2026-01-07", "2026-01-08", "2025-12-31", "2026-01-15"], "2026-01-01", 7, 2), [2, 1]);
+});
+
+test("axis: whole-number marks that reach the largest value", () => {
+  assert.deepEqual(axisTicks(0), [0, 1]);
+  assert.deepEqual(axisTicks(3), [0, 1, 2, 3]);
+  assert.deepEqual(axisTicks(9), [0, 5, 10]);
+  assert.deepEqual(axisTicks(37), [0, 10, 20, 30, 40]);
+});

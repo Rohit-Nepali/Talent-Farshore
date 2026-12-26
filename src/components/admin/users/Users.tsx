@@ -1,22 +1,48 @@
+import { USER_GROUPS, type UserGroup } from "@/content/admin";
 import { adminGet, can, getSession } from "@/lib/admin/api";
-import type { AdminUser, Role } from "@/lib/admin/types";
+import { shiftDay } from "@/lib/admin/days";
+import { sydneyDay } from "@/lib/admin/format";
+import { hrefWith, oneOf, param } from "@/lib/admin/listFilters";
+import type { AdminUser, AuditLog, CursorPage, ListParams, Role } from "@/lib/admin/types";
 import { AccessDenied } from "../ui/AccessDenied";
+import { StatFilter } from "../ui/StatFilter";
 import { UsersTable } from "./UsersTable";
 
-export async function Users() {
+const PATH = "/admin/users";
+const GROUPS = Object.keys(USER_GROUPS) as UserGroup[];
+
+export async function Users({ searchParams }: { searchParams: Promise<ListParams> }) {
   const session = await getSession();
   if (!can(session, "users.read")) return <AccessDenied />;
-  const [users, roles] = await Promise.all([
+  const group = oneOf(GROUPS, param(await searchParams, "group"));
+  const [{ items: users }, roles, logs] = await Promise.all([
     adminGet<{ items: AdminUser[] }>("/users"),
     can(session, "roles.read") ? adminGet<{ items: Role[] }>("/roles") : null,
+    can(session, "audit.read") ? adminGet<CursorPage<AuditLog>>("/audit-logs?limit=100") : null,
   ]);
+  const recentStart = shiftDay(sydneyDay(new Date()), -29);
+  const members: Record<UserGroup, AdminUser[]> = {
+    active: users.filter((user) => !user.disabledAt),
+    disabled: users.filter((user) => user.disabledAt),
+    recent: users.filter((user) => sydneyDay(user.createdAt) >= recentStart),
+  };
   return (
-    <UsersTable
-      users={users.items}
-      roles={roles && roles.items}
-      currentUserId={session.user.id}
-      canCreate={can(session, "users.create")}
-      canUpdate={can(session, "users.update")}
-    />
+    <>
+      <StatFilter
+        label="Filter users"
+        items={[
+          { label: "Total", value: users.length, href: PATH, current: !group },
+          ...GROUPS.map((key) => ({ label: USER_GROUPS[key], value: members[key].length, href: hrefWith(PATH, { group: key }), current: key === group })),
+        ]}
+      />
+      <UsersTable
+        users={group ? members[group] : users}
+        roles={roles && roles.items}
+        logs={logs && logs.items}
+        currentUserId={session.user.id}
+        canCreate={can(session, "users.create")}
+        canUpdate={can(session, "users.update")}
+      />
+    </>
   );
 }

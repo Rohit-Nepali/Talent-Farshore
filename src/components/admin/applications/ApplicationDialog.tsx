@@ -1,11 +1,11 @@
 "use client";
 
-import { STATUS_LABELS } from "@/content/admin";
 import { useAdminAction } from "@/hooks/useAdminAction";
-import { dateTime } from "@/lib/admin/format";
+import { dateTime, reference } from "@/lib/admin/format";
 import { adminRequest } from "@/lib/admin/request";
 import type { Application } from "@/lib/admin/types";
 import { AdminDialog } from "../ui/AdminDialog";
+import { SubmissionBadge } from "../ui/SubmissionBadge";
 
 interface ApplicationDialogProps {
   application: Application;
@@ -25,7 +25,8 @@ export function ApplicationDialog({ application, canHandle, onDone, onClose }: A
   return (
     <AdminDialog title={name} onClose={onClose}>
       <dl className="admin-details">
-        <div><dt>Status</dt><dd>{STATUS_LABELS[status]}</dd></div>
+        <div><dt>Status</dt><dd><SubmissionBadge status={status} /></dd></div>
+        <div><dt>Reference</dt><dd><code>{reference(id)}</code></dd></div>
         <div><dt>Role</dt><dd>{application.role}</dd></div>
         <div><dt>Email</dt><dd><a href={`mailto:${application.email}`}>{application.email}</a></dd></div>
         <div><dt>Profile</dt><dd><a href={application.profileUrl} target="_blank" rel="noopener noreferrer">{application.profileUrl}</a></dd></div>

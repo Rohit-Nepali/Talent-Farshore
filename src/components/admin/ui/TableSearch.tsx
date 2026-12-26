@@ -10,11 +10,9 @@ interface TableSearchProps {
   onClear: () => void;
   shown: number;
   total: number;
-  /** Set when there are more pages the search does not reach. */
-  partial?: boolean;
 }
 
-export function TableSearch({ label, placeholder, value, inputRef, onChange, onClear, shown, total, partial }: TableSearchProps) {
+export function TableSearch({ label, placeholder, value, inputRef, onChange, onClear, shown, total }: TableSearchProps) {
   const id = useId();
   return (
     <div className="admin-search">
@@ -29,7 +27,7 @@ export function TableSearch({ label, placeholder, value, inputRef, onChange, onC
         </div>
       </div>
       <p className="muted" role="status">
-        Showing {shown} of {total}{partial && " on this page. Search doesn’t cover other pages"}.
+        Showing {shown} of {total}.
       </p>
     </div>
   );

@@ -57,8 +57,9 @@ The API has no endpoint for these yet, so the panel works around them:
 
 | Missing | What the panel does now | Expected contract |
 | --- | --- | --- |
-| Search | Searches the loaded page only, and says so | `GET /admin/bookings?q=` and `/admin/applications?q=` |
-| Audit filters | Filters the loaded page only | `GET /admin/audit-logs?q=&action=` |
+| Search and dates | Reads the newest 500 records per view and filters them (`lists.ts`, `walk.ts`); “Older results” carries on from there | `GET /admin/bookings?q=&from=&to=` and the same for `/admin/applications` |
+| Audit filters | The same. The choices come from the newest 100 records, and “Failed” means an action ending in `_failed` | `GET /admin/audit-logs?q=&actor=&action=&from=&to=` |
+| Activity chart | Counts the newest 500 of each kind by Sydney day, and says when there were more | `GET /admin/overview/activity?from=` returning counts per day |
 | Permission list | Uses every permission found on the roles from `GET /admin/roles`; the built-in super admin has them all | `GET /admin/permissions` returning `{ items: [{ key, description }] }` |
 
 ## Animation timing

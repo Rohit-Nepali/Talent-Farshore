@@ -1,0 +1,94 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { PASSWORD_LENGTH } from "@/content/admin";
+import { useAdminAction } from "@/hooks/useAdminAction";
+import { dateTime } from "@/lib/admin/format";
+import { adminRequest } from "@/lib/admin/request";
+import type { AdminUser, AuditLog, Role } from "@/lib/admin/types";
+import { ActivityList } from "../ui/ActivityList";
+import { AdminDialog } from "../ui/AdminDialog";
+import { ConfirmAction } from "../ui/ConfirmAction";
+import { StatusBadge } from "../ui/StatusBadge";
+import { PasswordField } from "./PasswordField";
+import { RolePicker } from "./RolePicker";
+
+/** How many of the user's own audit records to list. */
+const ACTIVITY_LIMIT = 5;
+
+interface UserDialogProps {
+  user: AdminUser;
+  roles: Role[] | null;
+  /** The newest audit records, or null when this admin may not read them. */
+  logs: AuditLog[] | null;
+  isSelf: boolean;
+  canUpdate: boolean;
+  onDone: (message: string) => void;
+  onClose: () => void;
+}
+
+export function UserDialog({ user, roles, logs, isSelf, canUpdate, onDone, onClose }: UserDialogProps) {
+  const { pending, error, run } = useAdminAction();
+  const currentKeys = user.roles.map((role) => role.key);
+  const [roleKeys, setRoleKeys] = useState(currentKeys);
+  const [password, setPassword] = useState("");
+  const activity = (logs ?? []).filter((log) => log.actorId === user.id || log.targetId === user.id).slice(0, ACTIVITY_LIMIT);
+  const rolesChanged = [...roleKeys].sort().join() !== [...currentKeys].sort().join();
+
+  const update = (body: object, message: string) =>
+    run(() => adminRequest("PATCH", `/users/${user.id}`, body), () => onDone(message));
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    update({ ...(rolesChanged && { roleKeys }), ...(password && { password }) }, `${user.email} is updated.`);
+  };
+  return (
+    <AdminDialog title={user.email} onClose={onClose}>
+      <dl className="admin-details">
+        <div><dt>Status</dt><dd><StatusBadge tone={user.disabledAt ? "off" : "done"}>{user.disabledAt ? "Disabled" : "Active"}</StatusBadge></dd></div>
+        <div><dt>Roles</dt><dd>{user.roles.map((role) => role.name).join(", ") || "None"}</dd></div>
+        <div><dt>Added</dt><dd>{dateTime(user.createdAt)}</dd></div>
+        {user.disabledAt && <div><dt>Disabled</dt><dd>{dateTime(user.disabledAt)}</dd></div>}
+      </dl>
+      {logs && (
+        <section className="admin-dialog-section">
+          <h3>Recent activity</h3>
+          {activity.length > 0 ? <ActivityList logs={activity} /> : <p className="muted">None in the newest {logs.length} audit records.</p>}
+        </section>
+      )}
+      {canUpdate && (
+        <section className="admin-dialog-section">
+          <h3>Manage access</h3>
+          <form className="admin-form" onSubmit={submit}>
+            {roles
+              ? <RolePicker roles={roles} selected={roleKeys} onChange={setRoleKeys} />
+              : <p className="muted">You need access to roles to change this user’s roles.</p>}
+            <PasswordField label="New password" value={password} onChange={setPassword} />
+            <p className="muted">
+              Leave empty to keep the current one. A new one needs at least {PASSWORD_LENGTH.min} characters and signs them out
+              {isSelf && " on other devices"}.
+            </p>
+            {error && <p className="admin-error" role="alert">{error}</p>}
+            <div className="admin-actions">
+              <button type="submit" className="btn" disabled={pending || roleKeys.length === 0 || (!rolesChanged && !password)}>
+                {pending ? "Saving…" : "Save changes"}
+              </button>
+            </div>
+          </form>
+        </section>
+      )}
+      {canUpdate && !isSelf && (
+        <div className="admin-dialog-foot">
+          {user.disabledAt ? (
+            <button type="button" className="btn btn-outline" disabled={pending} onClick={() => update({ disabled: false }, `${user.email} can sign in again.`)}>
+              Enable account
+            </button>
+          ) : (
+            <ConfirmAction label="Disable account" confirmLabel="Yes, disable account" keepLabel="Keep account" pending={pending} onConfirm={() => update({ disabled: true }, `${user.email} is disabled.`)}>
+              {user.email} is signed out everywhere and can’t sign in until you enable the account again.
+            </ConfirmAction>
+          )}
+        </div>
+      )}
+    </AdminDialog>
+  );
+}

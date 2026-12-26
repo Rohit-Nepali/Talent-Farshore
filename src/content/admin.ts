@@ -40,5 +40,20 @@ export const START_LABELS: Record<Booking["startPref"], string> = {
   EXPLORING: "Just exploring options",
 };
 
+/** Account groups on the users page. The keys go in its address. */
+export const USER_GROUPS = { active: "Active", disabled: "Disabled", recent: "Added in 30 days" } as const;
+export type UserGroup = keyof typeof USER_GROUPS;
+
+export const AUDIT_RESULTS = { succeeded: "Succeeded", failed: "Failed" } as const;
+export type AuditResult = keyof typeof AUDIT_RESULTS;
+
+/** Periods for the activity chart, split into columns of `size` days. The keys go in the dashboard's address. */
+export const CHART_RANGES = {
+  "7d": { label: "7 days", size: 1, runs: 7 },
+  "30d": { label: "30 days", size: 1, runs: 30 },
+  "12w": { label: "12 weeks", size: 7, runs: 12 },
+} as const;
+export type ChartRange = keyof typeof CHART_RANGES;
+
 /** Same limits as the API. */
 export const PASSWORD_LENGTH = { min: 12, max: 200 };

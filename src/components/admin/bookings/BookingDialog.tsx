@@ -1,13 +1,14 @@
 "use client";
 
-import { START_LABELS, STATUS_LABELS, TEAM_SIZE_LABELS } from "@/content/admin";
+import { START_LABELS, TEAM_SIZE_LABELS } from "@/content/admin";
 import { useAdminAction } from "@/hooks/useAdminAction";
-import { dateTime, sydneySlot } from "@/lib/admin/format";
+import { dateTime, reference, sydneySlot } from "@/lib/admin/format";
 import { adminRequest } from "@/lib/admin/request";
 import type { Booking } from "@/lib/admin/types";
 import { slotSummary } from "@/lib/bookingSlots";
 import { AdminDialog } from "../ui/AdminDialog";
 import { ConfirmAction } from "../ui/ConfirmAction";
+import { SubmissionBadge } from "../ui/SubmissionBadge";
 
 interface BookingDialogProps {
   booking: Booking;
@@ -31,7 +32,8 @@ export function BookingDialog({ booking, canHandle, canCancel, onDone, onClose }
   return (
     <AdminDialog title={name} onClose={onClose}>
       <dl className="admin-details">
-        <div><dt>Status</dt><dd>{STATUS_LABELS[status]}</dd></div>
+        <div><dt>Status</dt><dd><SubmissionBadge status={status} /></dd></div>
+        <div><dt>Reference</dt><dd><code>{reference(id)}</code></dd></div>
         <div><dt>Call time</dt><dd>{slotStart ? slotSummary(Date.parse(slotStart), booking.timeZone) : "None chosen. Suggest times by email."}</dd></div>
         <div><dt>Email</dt><dd><a href={`mailto:${booking.email}`}>{booking.email}</a></dd></div>
         <div><dt>Company</dt><dd>{booking.company}, {TEAM_SIZE_LABELS[booking.teamSize]}</dd></div>

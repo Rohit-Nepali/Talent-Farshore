@@ -13,6 +13,21 @@ const DATE_TIME = new Intl.DateTimeFormat("en-AU", {
   minute: "2-digit",
 });
 
+const DAY = new Intl.DateTimeFormat("en-CA", { timeZone: OFFICE.timeZone, year: "numeric", month: "2-digit", day: "2-digit" });
+const SHORT_DAY = new Intl.DateTimeFormat("en-AU", { timeZone: "UTC", day: "numeric", month: "short" });
+const COUNT = new Intl.NumberFormat("en-AU");
+
+/** The calendar day in Sydney, as "YYYY-MM-DD". */
+export const sydneyDay = (date: Date | string) => DAY.format(new Date(date));
+
+/** "2026-03-09" → "9 Mar". */
+export const shortDay = (day: string) => plainSpaces(SHORT_DAY.format(new Date(day)));
+
+export const count = (value: number) => COUNT.format(value);
+
+/** Part of a record's ID, short enough to read out. */
+export const reference = (id: string) => id.slice(0, 8).toUpperCase();
+
 /** Sydney time, wherever the admin is. */
 export const dateTime = (iso: string) => plainSpaces(DATE_TIME.format(new Date(iso)));
 

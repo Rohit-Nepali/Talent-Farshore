@@ -88,5 +88,5 @@ export interface OverviewCounts {
   applications: { new: number; handled: number } | null;
 }
 
-/** Query string of the list pages. A repeated key arrives as an array. */
-export interface ListParams { status?: string | string[]; cursor?: string | string[] }
+/** Query string of a page. A repeated key arrives as an array. */
+export type ListParams = Record<string, string | string[] | undefined>;

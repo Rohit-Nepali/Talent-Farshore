@@ -14,6 +14,9 @@ const PATHS = {
   close: "M6 6l12 12M18 6L6 18",
   plus: "M12 5v14M5 12h14",
   lock: "M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3",
+  bell: "M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10 21h4",
+  check: "M5 12.5l4.5 4.5L19 7.5",
+  clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2",
   warning: "M12 4l9 16H3zM12 10v4M12 17v.01",
 } as const;
 
