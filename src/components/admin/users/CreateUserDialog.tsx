@@ -1,0 +1,39 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { TextField } from "@/components/form/TextField";
+import { PASSWORD_LENGTH } from "@/content/admin";
+import { useAdminAction } from "@/hooks/useAdminAction";
+import { adminRequest } from "@/lib/admin/request";
+import type { Role } from "@/lib/admin/types";
+import { AdminDialog } from "../ui/AdminDialog";
+import { PasswordField } from "./PasswordField";
+import { RolePicker } from "./RolePicker";
+
+interface CreateUserDialogProps { roles: Role[]; onDone: (message: string) => void; onClose: () => void }
+
+export function CreateUserDialog({ roles, onDone, onClose }: CreateUserDialogProps) {
+  const { pending, error, run } = useAdminAction();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [roleKeys, setRoleKeys] = useState<string[]>([]);
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    run(() => adminRequest("POST", "/users", { email, password, roleKeys }), () => onDone(`${email} can now sign in.`));
+  };
+  return (
+    <AdminDialog title="Add user" onClose={onClose}>
+      <form className="admin-form" onSubmit={submit}>
+        <TextField label="Email" type="email" autoComplete="off" required maxLength={320} value={email} onChange={(event) => setEmail(event.target.value)} />
+        <PasswordField label="Password" required value={password} onChange={setPassword} />
+        <p className="muted">At least {PASSWORD_LENGTH.min} characters. No email is sent, so pass it on securely.</p>
+        <RolePicker roles={roles} selected={roleKeys} onChange={setRoleKeys} />
+        {error && <p className="admin-error" role="alert">{error}</p>}
+        <div className="admin-actions">
+          <button type="submit" className="btn" disabled={pending || roleKeys.length === 0}>{pending ? "Adding…" : "Add user"}</button>
+        </div>
+      </form>
+    </AdminDialog>
+  );
+}

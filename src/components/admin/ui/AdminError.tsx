@@ -1,0 +1,12 @@
+"use client";
+
+/** Production hides server error messages, so this covers the likely causes. */
+export function AdminError({ retry }: { retry: () => void }) {
+  return (
+    <div className="admin-empty" role="alert">
+      <h2>This page couldn’t load</h2>
+      <p className="muted">The admin service may be offline or busy. Wait a moment, then try again.</p>
+      <button type="button" className="btn" onClick={() => retry()}>Try again</button>
+    </div>
+  );
+}

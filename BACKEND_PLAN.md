@@ -6,8 +6,9 @@ unchanged) and one server (`server/`, NestJS). **Phase 1 and phase 2 are in
 helmet, request ids, RFC 7807 error filter, health checks, throttler, dev
 mailer, booking availability, `POST /bookings`, `POST /applications`
 (transaction + slot constraint + outbox + idempotency + honeypot) and the
-outbox poller sending Mailpit mail/ICS. Admin auth/inbox and frontend
-integration are not built yet; `/book` and `/for-specialists` still use the
+outbox poller sending Mailpit mail/ICS. The phase 3 admin API is built except
+the retention job, and the admin UI is at `/admin` in `redesign_full`. The public
+forms are not connected yet; `/book` and `/for-specialists` still use the
 `mailto:` in `src/hooks/useMailForm.ts`. Marketing pages, talent profiles and all copy stay
 static in `redesign_full/src/content`.
 
@@ -67,7 +68,6 @@ server/
     applications/            # phase 2: controller, service, DTOs
     admin/                   # phase 3: auth, sessions, inbox controller
   test/                      # Vitest unit tests (+ integration later)
-  docker-compose.yml         # local Postgres + Mailpit
   .env.example, README.md
 ```
 
@@ -81,7 +81,7 @@ databases). UUIDv7 ids, `timestamptz`, enums for status. Tables:
 
 - `BookingRequest` — name, email, company, teamSize, need, startPref,
   slotStart (null = flexible), timeZone, status (`NEW`/`HANDLED`/`CANCELLED`),
-  timestamps, `ipHash` (salted hash, never raw IP).
+  timestamps. IPs are not stored.
   Indexes: `(status, createdAt desc)`, `(createdAt desc)`, `(email)`.
 - `BookingSlot` — `slotStart` unique, `bookingId` unique FK. The unique
   constraint is what prevents double-booking: in one transaction insert slot
@@ -94,8 +94,11 @@ databases). UUIDv7 ids, `timestamptz`, enums for status. Tables:
   body → 422.
 - `SpecialistApplication` — name, email, role, profileUrl, status
   (`NEW`/`HANDLED`), timestamps; same indexes as bookings.
-- `AdminUser` (email unique, argon2id hash, role) and `AdminSession` (hashed
-  token unique, userId, expiresAt, lastSeenAt, ipHash, userAgent).
+- `AdminUser` (email unique, argon2id hash, disabledAt) and `AdminSession`
+  (hashed token unique, userId, expiresAt, lastSeenAt, userAgent).
+- `Role`, `Permission`, `RolePermission`, `UserRole`: roles are edited through
+  the admin API; permissions mirror `server/src/admin/permissions.ts` and
+  change only with code plus a migration.
 
 Slot constants (call length, step, notice, horizon, closed dates) stay in
 `src/content/booking.ts`; `server` keeps `booking/slot-policy.ts` with the
@@ -121,9 +124,13 @@ global filter. Cursor pagination on admin lists.
 | POST | `/api/v1/bookings` | public, limited, `Idempotency-Key` | 201 `{id}`; 409 slot taken; 422 validation |
 | POST | `/api/v1/applications` | public, limited, `Idempotency-Key` | 201 `{id}`; 422 validation |
 | POST | `/api/v1/admin/auth/login` / `logout` | public / admin | Sets/revokes session cookie |
-| GET | `/api/v1/admin/requests` | admin | Inbox list, cursor + status filter |
-| GET | `/api/v1/admin/requests/:id` | admin | Detail |
-| PATCH | `/api/v1/admin/requests/:id` | admin + origin check | `HANDLED`, or cancel booking (frees slot) |
+| GET | `/api/v1/admin/auth/me`, `/admin/overview` | admin session | Current user; inbox counts |
+| GET | `/api/v1/admin/bookings`, `/applications` (and `/:id`) | `*.read` | Inbox list (cursor + status filter), detail |
+| PATCH | `/api/v1/admin/bookings/:id`, `/applications/:id` | `*.update` | `HANDLED` |
+| POST | `/api/v1/admin/bookings/:id/cancel` | `bookings.cancel` | Cancels and frees the slot |
+| GET/POST/PATCH | `/api/v1/admin/users` | `users.*` | Accounts, roles, disable, password reset |
+| GET/POST/PATCH/DELETE | `/api/v1/admin/roles` | `roles.read` / `roles.manage` | Custom roles; built-in roles are read-only |
+| GET | `/api/v1/admin/audit-logs` | `audit.read` | Audit log |
 | GET | `/health/live`, `/health/ready` | none | Liveness; readiness checks DB |
 
 Deferred: WebSockets (admin polls first), inbound webhooks, outbound CRM
@@ -147,7 +154,8 @@ webhooks, calendar API sync, OpenAPI-generated client.
 - **Admin auth**: argon2id password hash, opaque session token stored hashed
   in an HttpOnly + Secure + SameSite=Strict cookie, rotated on login, idle and
   absolute expiry, revocable; failed logins throttled. No public-user auth.
-- **Admin authorization**: deny by default, explicit `@Public()` / `@Roles()`;
+- **Admin authorization**: deny by default, explicit `@Public()`,
+  `@AuthenticatedOnly()` or `@RequirePermissions()`;
   CSRF = SameSite=Strict + `Origin` check + double-submit token on mutations.
   Every admin mutation writes an `AuditLog` row (phase 2).
 - **Rate limits**: per-IP + route on public POSTs and login (e.g. bookings and
@@ -156,7 +164,7 @@ webhooks, calendar API sync, OpenAPI-generated client.
   in-memory is acceptable plus edge/proxy limits; move to a shared store when
   replicas > 1. Add a honeypot field (and Turnstile server-side only if spam
   appears).
-- **Privacy**: collect only the fields the forms ask for; store salted hashed
+- **Privacy**: collect only the fields the forms ask for; do not store
   IPs; logs carry ids/requestId only, never names, emails, message bodies or
   IPs; error reporting scrubs PII. A retention job deletes/anonymises
   submissions older than 24 months (configurable) once phase 2 ships.
@@ -191,7 +199,7 @@ drills, load tests, tracing, sharding.
 
 1. **Foundation and security config** (scaffolded; DB roles, proxy trust env
    and production settings later): `server/` created, env validation, Prisma
-   schema + initial migration, Docker Compose (Postgres, Mailpit), global
+   schema + initial migration, global
    ValidationPipe, problem+json filter, helmet, requestId, health checks,
    shutdown hooks, dev mailer. No public routes yet.
 2. **Core write path** (implemented in `server/`): booking availability,
@@ -234,8 +242,8 @@ motion).
 ## 9. Decisions to confirm before phase 1
 
 - Production infrastructure (hosting, managed Postgres/backups, mail provider
-  and sending domain) is to be discussed later; dev uses Docker Compose
-  Postgres + Mailpit and Nodemailer only.
+  and sending domain) is to be discussed later; dev uses a locally
+  installed Postgres, a local SMTP catcher and Nodemailer only.
 - Repo/remote for `server/` (new top-level folder; not inside
   `redesign_full/`'s git remote).
 - Whether MFA is needed for the first admin login.

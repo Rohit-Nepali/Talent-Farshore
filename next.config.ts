@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
+const API_ORIGIN = process.env.API_ORIGIN ?? "http://localhost:8000";
+
 const nextConfig: NextConfig = {
+  // Same origin for the browser, so the API needs no CORS and its cookies just work.
+  rewrites: async () => [{ source: "/api/:path*", destination: `${API_ORIGIN}/api/:path*` }],
   images: {
     remotePatterns: [
       // Case study photos (src/content/cases.ts).

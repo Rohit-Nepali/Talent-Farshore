@@ -1,0 +1,82 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { TextField } from "@/components/form/TextField";
+import { useAdminAction } from "@/hooks/useAdminAction";
+import { adminRequest } from "@/lib/admin/request";
+import type { Role } from "@/lib/admin/types";
+import { AdminDialog } from "../ui/AdminDialog";
+import { ConfirmAction } from "../ui/ConfirmAction";
+import { PermissionPicker } from "./PermissionPicker";
+
+interface RoleDialogProps {
+  /** Null to create one. */
+  role: Role | null;
+  catalog: string[];
+  editable: boolean;
+  onDone: (message: string) => void;
+  onClose: () => void;
+}
+
+export function RoleDialog({ role, catalog, editable, onDone, onClose }: RoleDialogProps) {
+  const { pending, error, run } = useAdminAction();
+  const [key, setKey] = useState("");
+  const [name, setName] = useState(role?.name ?? "");
+  const [description, setDescription] = useState(role?.description ?? "");
+  const [permissionKeys, setPermissionKeys] = useState(role?.permissionKeys ?? []);
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    const fields = { name, description, permissionKeys };
+    run(
+      () => (role ? adminRequest("PATCH", `/roles/${role.id}`, fields) : adminRequest("POST", "/roles", { key, ...fields })),
+      () => onDone(`${name} is saved.`),
+    );
+  };
+
+  if (!editable) {
+    return (
+      <AdminDialog title={role?.name ?? "Role"} onClose={onClose}>
+        <p className="muted">{role?.isSystem ? "This is a built-in role, so it can’t be changed." : "You can view this role but not change it."}</p>
+        <PermissionPicker catalog={catalog} selected={permissionKeys} />
+      </AdminDialog>
+    );
+  }
+  return (
+    <AdminDialog title={role ? `Edit ${role.name}` : "Create role"} onClose={onClose}>
+      <form className="admin-form" onSubmit={submit}>
+        <TextField label="Name" required maxLength={100} value={name} onChange={(event) => setName(event.target.value)} />
+        {!role && (
+          <>
+            <TextField label="Key" required pattern="[a-z][a-z0-9_]{1,49}" placeholder="support_team" value={key} onChange={(event) => setKey(event.target.value)} />
+            <p className="muted">Lowercase letters, numbers and underscores. It can’t be changed later.</p>
+          </>
+        )}
+        <TextField label="Description" maxLength={500} value={description} onChange={(event) => setDescription(event.target.value)} />
+        <PermissionPicker catalog={catalog} selected={permissionKeys} onChange={setPermissionKeys} />
+        {role && role.userCount > 0 && <p className="muted">Changes apply to {role.userCount === 1 ? "1 user" : `${role.userCount} users`} straight away.</p>}
+        {error && <p className="admin-error" role="alert">{error}</p>}
+        <div className="admin-actions">
+          <button type="submit" className="btn" disabled={pending}>{pending ? "Saving…" : role ? "Save changes" : "Create role"}</button>
+        </div>
+      </form>
+      {role && (
+        <div className="admin-dialog-foot">
+          {role.userCount > 0 ? (
+            <p className="muted">To delete this role, first remove it from every user who has it.</p>
+          ) : (
+            <ConfirmAction
+              label="Delete role"
+              confirmLabel="Yes, delete role"
+              keepLabel="Keep role"
+              pending={pending}
+              onConfirm={() => run(() => adminRequest("DELETE", `/roles/${role.id}`), () => onDone(`${role.name} is deleted.`))}
+            >
+              {role.name} will be permanently deleted. No users have it.
+            </ConfirmAction>
+          )}
+        </div>
+      )}
+    </AdminDialog>
+  );
+}

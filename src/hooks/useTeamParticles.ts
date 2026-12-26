@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, type RefObject } from "react";
+import { afterIntro } from "@/lib/intro";
 import { clamp01, range, smoothstep } from "@/lib/motion";
 import {
   buildTeamParticles,
@@ -440,7 +441,9 @@ export function useTeamParticles(
 
     observer.observe(stage);
 
-    void load();
+    const cancelLoad = afterIntro(() => {
+      void load();
+    });
 
     window.addEventListener("scroll", request, {
       passive: true,
@@ -454,6 +457,7 @@ export function useTeamParticles(
     return () => {
       disposed = true;
 
+      cancelLoad();
       cancelAnimationFrame(frame);
 
       observer.disconnect();

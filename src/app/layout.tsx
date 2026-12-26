@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 import { Figtree } from "next/font/google";
 import type { ReactNode } from "react";
-import { SiteFooter } from "@/components/footer/SiteFooter";
-import { IntroWipe } from "@/components/layout/IntroWipe";
-import { SiteHeader } from "@/components/layout/SiteHeader";
 import "./globals.css";
 
 const figtree = Figtree({
@@ -26,10 +23,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <noscript>
           <style>{".reveal,.talent-card{opacity:1;translate:none;transform:none}"}</style>
         </noscript>
-        <IntroWipe />
-        <SiteHeader />
-        <main>{children}</main>
-        <SiteFooter />
+        {children}
       </body>
     </html>
   );

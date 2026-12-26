@@ -17,7 +17,7 @@
 }
 
 /* ---------- Page load ---------- */
-@keyframes wipe-up { to { transform: translateY(-101%); visibility: hidden; } }
+@keyframes wipe-up { to { transform: translate3d(0, -101%, 0); } }
 @keyframes enter { from { opacity: 0; transform: translateY(24px); } }
 @keyframes rise { from { transform: translateY(115%); } }
 @keyframes underline { from { transform: scaleX(0); } }
@@ -116,7 +116,10 @@
   position: fixed;
   inset: 0;
   pointer-events: none;
-  animation: wipe-up 0.9s var(--ease-wipe) var(--delay) forwards;
+  contain: strict;
+  will-change: transform;
+  backface-visibility: hidden;
+  animation: wipe-up 0.7s var(--ease-wipe) var(--delay) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {

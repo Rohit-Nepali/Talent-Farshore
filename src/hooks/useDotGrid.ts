@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, type RefObject } from "react";
+import { afterIntro } from "@/lib/intro";
 import { HERO } from "@/lib/motion";
 import { useHeroPointer } from "./useHeroPointer";
 
@@ -24,9 +25,15 @@ export function useDotGrid(ref: RefObject<HTMLCanvasElement | null>) {
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
-    const observer = new ResizeObserver(() => drawDots(canvas));
-    observer.observe(canvas);
-    return () => observer.disconnect();
+    let observer: ResizeObserver | undefined;
+    const cancel = afterIntro(() => {
+      observer = new ResizeObserver(() => drawDots(canvas));
+      observer.observe(canvas);
+    });
+    return () => {
+      cancel();
+      observer?.disconnect();
+    };
   }, [ref]);
 
   useHeroPointer(ref, ({ x, y }) => {

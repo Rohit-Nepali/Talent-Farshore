@@ -1,0 +1,63 @@
+"use client";
+
+import { START_LABELS, STATUS_LABELS, TEAM_SIZE_LABELS } from "@/content/admin";
+import { useAdminAction } from "@/hooks/useAdminAction";
+import { dateTime, sydneySlot } from "@/lib/admin/format";
+import { adminRequest } from "@/lib/admin/request";
+import type { Booking } from "@/lib/admin/types";
+import { slotSummary } from "@/lib/bookingSlots";
+import { AdminDialog } from "../ui/AdminDialog";
+import { ConfirmAction } from "../ui/ConfirmAction";
+
+interface BookingDialogProps {
+  booking: Booking;
+  canHandle: boolean;
+  canCancel: boolean;
+  onDone: (message: string) => void;
+  onClose: () => void;
+}
+
+export function BookingDialog({ booking, canHandle, canCancel, onDone, onClose }: BookingDialogProps) {
+  const { pending, error, run } = useAdminAction();
+  const { id, name, slotStart, status } = booking;
+  const showHandle = canHandle && status === "NEW";
+  const showCancel = canCancel && status !== "CANCELLED";
+
+  const markHandled = () =>
+    run(() => adminRequest("PATCH", `/bookings/${id}`, { status: "HANDLED" }), () => onDone(`${name}’s booking is marked as handled.`));
+  const cancel = () =>
+    run(() => adminRequest("POST", `/bookings/${id}/cancel`), () => onDone(`${name}’s booking is cancelled.`));
+
+  return (
+    <AdminDialog title={name} onClose={onClose}>
+      <dl className="admin-details">
+        <div><dt>Status</dt><dd>{STATUS_LABELS[status]}</dd></div>
+        <div><dt>Call time</dt><dd>{slotStart ? slotSummary(Date.parse(slotStart), booking.timeZone) : "None chosen. Suggest times by email."}</dd></div>
+        <div><dt>Email</dt><dd><a href={`mailto:${booking.email}`}>{booking.email}</a></dd></div>
+        <div><dt>Company</dt><dd>{booking.company}, {TEAM_SIZE_LABELS[booking.teamSize]}</dd></div>
+        <div><dt>What they need</dt><dd>{booking.need}</dd></div>
+        <div><dt>Preferred start</dt><dd>{START_LABELS[booking.startPref]}</dd></div>
+        <div><dt>Received</dt><dd>{dateTime(booking.createdAt)}</dd></div>
+        {booking.handledAt && <div><dt>Handled</dt><dd>{dateTime(booking.handledAt)}</dd></div>}
+        {booking.cancelledAt && <div><dt>Cancelled</dt><dd>{dateTime(booking.cancelledAt)}</dd></div>}
+      </dl>
+      {error && <p className="admin-error" role="alert">{error}</p>}
+      {(showHandle || showCancel) && (
+        <div className="admin-dialog-foot">
+          {showHandle && (
+            <div>
+              <button type="button" className="btn" disabled={pending} onClick={markHandled}>Mark as handled</button>
+              <p className="muted">You’ve dealt with this request.{slotStart && " The call time stays reserved."}</p>
+            </div>
+          )}
+          {showCancel && (
+            <ConfirmAction label="Cancel booking" confirmLabel="Yes, cancel booking" keepLabel="Keep booking" pending={pending} onConfirm={cancel}>
+              {slotStart && <>This frees {sydneySlot(slotStart)} for someone else. </>}
+              It can’t be undone, and {name} won’t be told automatically, so email them yourself.
+            </ConfirmAction>
+          )}
+        </div>
+      )}
+    </AdminDialog>
+  );
+}
