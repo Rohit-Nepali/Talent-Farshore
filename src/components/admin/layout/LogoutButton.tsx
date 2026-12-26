@@ -14,7 +14,7 @@ export function LogoutButton({ className, children }: { className: string; child
   };
   return (
     <>
-      <button type="button" className={className} title="Log out" disabled={state === "pending"} onClick={logOut}>
+      <button type="button" className={className} disabled={state === "pending"} onClick={logOut}>
         {children}
       </button>
       {state === "failed" && <p className="admin-error" role="alert">You’re still signed in. Try again.</p>}

@@ -46,7 +46,7 @@ export function AdminShell({ nav, account, children }: AdminShellProps) {
               aria-controls={NAV_ID}
               onClick={() => setCollapsed((value) => !value)}
             >
-              <AdminIcon name="collapse" />
+              <AdminIcon name={collapsed ? "expand" : "collapse"} />
               <span>{collapsed ? "Expand sidebar" : "Collapse sidebar"}</span>
             </button>
           </div>

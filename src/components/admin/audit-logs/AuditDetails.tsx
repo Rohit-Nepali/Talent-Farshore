@@ -1,3 +1,4 @@
+import { AdminIcon } from "@/components/icons/AdminIcon";
 import { humanize } from "@/lib/admin/format";
 import type { AuditLog } from "@/lib/admin/types";
 
@@ -12,7 +13,7 @@ export function AuditDetails({ log }: { log: AuditLog }) {
   if (entries.length === 0 && !log.targetId) return <span className="muted">None</span>;
   return (
     <details className="admin-audit-details">
-      <summary>Show</summary>
+      <summary>Show <AdminIcon name="chevronDown" /></summary>
       <dl>
         {entries.map(([key, value]) => <div key={key}><dt>{humanize(key)}</dt><dd>{asText(value)}</dd></div>)}
         {log.targetId && <div><dt>Resource ID</dt><dd>{log.targetId}</dd></div>}

@@ -9,7 +9,7 @@ import { RecentActivity } from "./RecentActivity";
 export async function Dashboard() {
   const [session, { bookings, applications }] = await Promise.all([getSession(), adminGet<OverviewCounts>("/overview")]);
   if (session.permissions.length === 0) {
-    return <EmptyState title="Your account has no permissions yet" text="Ask someone who manages admin users to give you a role." />;
+    return <EmptyState icon="lock" title="Your account has no permissions yet" text="Ask someone who manages admin users to give you a role." />;
   }
   const sections = ADMIN_NAV.filter(({ permission }) => permission && can(session, permission));
   return (

@@ -64,9 +64,11 @@ server/
     common/                  # requestId middleware, problem+json filter
     health/                  # /health/live, /health/ready (outside /api/v1)
     notifications/           # MailService (nodemailer → Mailpit, dev only)
-    booking/                 # phase 2: controller, service, DTOs, slot-policy
-    applications/            # phase 2: controller, service, DTOs
-    admin/                   # phase 3: auth, sessions, inbox controller
+    booking/                 # phase 2: public + admin controllers, services, DTOs, slot-policy
+    applications/            # phase 2: public + admin controllers, services, DTOs
+    admin/                   # phase 3: auth, sessions, users, roles, overview
+    audit/                   # phase 3: AuditService, audit log controller
+    authorization/           # phase 3: decorators, permissions, policies
   test/                      # Vitest unit tests (+ integration later)
   .env.example, README.md
 ```
@@ -97,7 +99,7 @@ databases). UUIDv7 ids, `timestamptz`, enums for status. Tables:
 - `AdminUser` (email unique, argon2id hash, disabledAt) and `AdminSession`
   (hashed token unique, userId, expiresAt, lastSeenAt, userAgent).
 - `Role`, `Permission`, `RolePermission`, `UserRole`: roles are edited through
-  the admin API; permissions mirror `server/src/admin/permissions.ts` and
+  the admin API; permissions mirror `server/src/authorization/permissions.ts` and
   change only with code plus a migration.
 
 Slot constants (call length, step, notice, horizon, closed dates) stay in

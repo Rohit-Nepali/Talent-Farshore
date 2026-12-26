@@ -1,15 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import { useTableSearch } from "@/hooks/useTableSearch";
 import { dateTime, humanize, matches } from "@/lib/admin/format";
 import type { AuditLog } from "@/lib/admin/types";
 import { EmptyState } from "../ui/EmptyState";
+import { NoResults } from "../ui/NoResults";
 import { TableSearch } from "../ui/TableSearch";
 import { ActorName } from "./ActorName";
 import { AuditDetails } from "./AuditDetails";
 
 export function AuditTable({ logs, partial }: { logs: AuditLog[]; partial: boolean }) {
-  const [query, setQuery] = useState("");
+  const { query, setQuery, inputRef, clear } = useTableSearch();
   const [action, setAction] = useState("");
   const actions = [...new Set(logs.map((log) => log.action))].sort();
   const shown = logs.filter(
@@ -17,10 +19,23 @@ export function AuditTable({ logs, partial }: { logs: AuditLog[]; partial: boole
       (action === "" || log.action === action) &&
       matches(query, log.actorEmail, humanize(log.action), humanize(log.targetType), log.targetId, JSON.stringify(log.meta)),
   );
+  if (logs.length === 0) {
+    return <EmptyState icon="audit" title="No activity yet" text="Sign-ins and changes will show here." />;
+  }
   return (
     <>
       <div className="admin-toolbar">
-        <TableSearch label="Search actor, resource or details" value={query} onChange={setQuery} shown={shown.length} total={logs.length} partial={partial} />
+        <TableSearch
+          label="Search actor, resource or details"
+          placeholder="For example, booking"
+          value={query}
+          inputRef={inputRef}
+          onChange={setQuery}
+          onClear={clear}
+          shown={shown.length}
+          total={logs.length}
+          partial={partial}
+        />
         <label className="field">
           <span>Action</span>
           <select value={action} onChange={(event) => setAction(event.target.value)}>
@@ -30,7 +45,7 @@ export function AuditTable({ logs, partial }: { logs: AuditLog[]; partial: boole
         </label>
       </div>
       {shown.length === 0 ? (
-        <EmptyState title="No activity matches" text="Try another action or a shorter search." />
+        <NoResults noun="activity" query={query} partial={partial} onClear={() => { setAction(""); clear(); }} />
       ) : (
         <table className="admin-table">
           <thead>

@@ -6,7 +6,15 @@ const PATHS = {
   roles: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4",
   audit: "M12 21a9 9 0 1 0-9-9M12 7v5l3 2M3 21v-5h5",
   logout: "M10 4H5v16h5M14 8l4 4-4 4M8 12h10",
-  collapse: "M4 4h16v16H4zM10 4v16M17 9l-3 3 3 3",
+  collapse: "M3 4h18v16H3zM9 4v16M17 9l-3 3 3 3",
+  expand: "M3 4h18v16H3zM9 4v16M14 9l3 3-3 3",
+  chevronDown: "M6 9l6 6 6-6",
+  chevronRight: "M9 6l6 6-6 6",
+  search: "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L20 20",
+  close: "M6 6l12 12M18 6L6 18",
+  plus: "M12 5v14M5 12h14",
+  lock: "M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3",
+  warning: "M12 4l9 16H3zM12 10v4M12 17v.01",
 } as const;
 
 export type AdminIconName = keyof typeof PATHS;

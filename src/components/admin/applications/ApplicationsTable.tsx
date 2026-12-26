@@ -2,17 +2,26 @@
 
 import { useState } from "react";
 import { STATUS_LABELS } from "@/content/admin";
+import { useTableSearch } from "@/hooks/useTableSearch";
 import { dateTime, matches } from "@/lib/admin/format";
-import type { Application } from "@/lib/admin/types";
+import type { Application, ApplicationStatus } from "@/lib/admin/types";
 import { EmptyState } from "../ui/EmptyState";
+import { NoResults } from "../ui/NoResults";
+import { openRow } from "../ui/openRow";
 import { StatusBadge } from "../ui/StatusBadge";
 import { TableSearch } from "../ui/TableSearch";
 import { ApplicationDialog } from "./ApplicationDialog";
 
-interface ApplicationsTableProps { applications: Application[]; partial: boolean; canHandle: boolean }
+interface ApplicationsTableProps {
+  applications: Application[];
+  /** The status being filtered by, if any. */
+  status: ApplicationStatus | undefined;
+  partial: boolean;
+  canHandle: boolean;
+}
 
-export function ApplicationsTable({ applications, partial, canHandle }: ApplicationsTableProps) {
-  const [query, setQuery] = useState("");
+export function ApplicationsTable({ applications, status, partial, canHandle }: ApplicationsTableProps) {
+  const { query, setQuery, inputRef, clear } = useTableSearch();
   const [openApplication, setOpenApplication] = useState<Application | null>(null);
   const [notice, setNotice] = useState("");
   const shown = applications.filter(({ name, email, role }) => matches(query, name, email, role));
@@ -22,10 +31,28 @@ export function ApplicationsTable({ applications, partial, canHandle }: Applicat
   };
   return (
     <>
-      <TableSearch label="Search name, email or role" value={query} onChange={setQuery} shown={shown.length} total={applications.length} partial={partial} />
+      {applications.length > 0 && (
+        <TableSearch
+          label="Search name, email or role"
+          placeholder="For example, developer"
+          value={query}
+          inputRef={inputRef}
+          onChange={setQuery}
+          onClear={clear}
+          shown={shown.length}
+          total={applications.length}
+          partial={partial}
+        />
+      )}
       <p className="admin-notice" role="status">{notice}</p>
-      {shown.length === 0 ? (
-        <EmptyState title="No applications match" text="Try another status or a shorter search." />
+      {applications.length === 0 ? (
+        <EmptyState
+          icon="applications"
+          title={status ? `No ${STATUS_LABELS[status].toLowerCase()} applications` : "No applications yet"}
+          text={status ? "Choose another status to see the rest." : "Specialist applications from the website will show here."}
+        />
+      ) : shown.length === 0 ? (
+        <NoResults noun="applications" query={query} partial={partial} onClear={clear} />
       ) : (
         <table className="admin-table">
           <thead>
@@ -33,7 +60,7 @@ export function ApplicationsTable({ applications, partial, canHandle }: Applicat
           </thead>
           <tbody>
             {shown.map((application) => (
-              <tr key={application.id}>
+              <tr key={application.id} className="is-clickable" onClick={openRow}>
                 <td>
                   <button type="button" className="admin-link" onClick={() => { setNotice(""); setOpenApplication(application); }}>
                     {application.name}

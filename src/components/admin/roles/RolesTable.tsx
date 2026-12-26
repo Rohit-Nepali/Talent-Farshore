@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { AdminIcon } from "@/components/icons/AdminIcon";
 import type { Role } from "@/lib/admin/types";
+import { openRow } from "../ui/openRow";
 import { StatusBadge } from "../ui/StatusBadge";
 import { RoleDialog } from "./RoleDialog";
 
@@ -24,7 +26,7 @@ export function RolesTable({ roles, canManage }: RolesTableProps) {
     <>
       <div className="admin-toolbar">
         <p className="muted">Built-in roles can be assigned but not changed.</p>
-        {canManage && <button type="button" className="btn" onClick={() => show("new")}>Create role</button>}
+        {canManage && <button type="button" className="btn" onClick={() => show("new")}><AdminIcon name="plus" />Create role</button>}
       </div>
       <p className="admin-notice" role="status">{notice}</p>
       <table className="admin-table">
@@ -33,7 +35,7 @@ export function RolesTable({ roles, canManage }: RolesTableProps) {
         </thead>
         <tbody>
           {roles.map((role) => (
-            <tr key={role.id}>
+            <tr key={role.id} className="is-clickable" onClick={openRow}>
               <td><button type="button" className="admin-link" onClick={() => show(role)}>{role.name}</button></td>
               <td data-label="Description">{role.description || "None"}</td>
               <td data-label="Permissions">{role.permissionKeys.length} of {catalog.length}</td>

@@ -2,19 +2,29 @@
 
 import { useState } from "react";
 import { STATUS_LABELS } from "@/content/admin";
+import { useTableSearch } from "@/hooks/useTableSearch";
 import { dateTime, matches, sydneySlot } from "@/lib/admin/format";
-import type { Booking } from "@/lib/admin/types";
+import type { Booking, BookingStatus } from "@/lib/admin/types";
 import { EmptyState } from "../ui/EmptyState";
+import { NoResults } from "../ui/NoResults";
+import { openRow } from "../ui/openRow";
 import { StatusBadge } from "../ui/StatusBadge";
 import { TableSearch } from "../ui/TableSearch";
 import { BookingDialog } from "./BookingDialog";
 
 const TONES = { NEW: "new", HANDLED: "done", CANCELLED: "off" } as const;
 
-interface BookingsTableProps { bookings: Booking[]; partial: boolean; canHandle: boolean; canCancel: boolean }
+interface BookingsTableProps {
+  bookings: Booking[];
+  /** The status being filtered by, if any. */
+  status: BookingStatus | undefined;
+  partial: boolean;
+  canHandle: boolean;
+  canCancel: boolean;
+}
 
-export function BookingsTable({ bookings, partial, canHandle, canCancel }: BookingsTableProps) {
-  const [query, setQuery] = useState("");
+export function BookingsTable({ bookings, status, partial, canHandle, canCancel }: BookingsTableProps) {
+  const { query, setQuery, inputRef, clear } = useTableSearch();
   const [openBooking, setOpenBooking] = useState<Booking | null>(null);
   const [notice, setNotice] = useState("");
   const shown = bookings.filter((booking) =>
@@ -26,10 +36,28 @@ export function BookingsTable({ bookings, partial, canHandle, canCancel }: Booki
   };
   return (
     <>
-      <TableSearch label="Search name, email, company or need" value={query} onChange={setQuery} shown={shown.length} total={bookings.length} partial={partial} />
+      {bookings.length > 0 && (
+        <TableSearch
+          label="Search name, email, company or need"
+          placeholder="For example, Acme"
+          value={query}
+          inputRef={inputRef}
+          onChange={setQuery}
+          onClear={clear}
+          shown={shown.length}
+          total={bookings.length}
+          partial={partial}
+        />
+      )}
       <p className="admin-notice" role="status">{notice}</p>
-      {shown.length === 0 ? (
-        <EmptyState title="No bookings match" text="Try another status or a shorter search." />
+      {bookings.length === 0 ? (
+        <EmptyState
+          icon="bookings"
+          title={status ? `No ${STATUS_LABELS[status].toLowerCase()} bookings` : "No bookings yet"}
+          text={status ? "Choose another status to see the rest." : "Call requests from the website will show here."}
+        />
+      ) : shown.length === 0 ? (
+        <NoResults noun="bookings" query={query} partial={partial} onClear={clear} />
       ) : (
         <table className="admin-table">
           <thead>
@@ -37,7 +65,7 @@ export function BookingsTable({ bookings, partial, canHandle, canCancel }: Booki
           </thead>
           <tbody>
             {shown.map((booking) => (
-              <tr key={booking.id}>
+              <tr key={booking.id} className="is-clickable" onClick={openRow}>
                 <td>
                   <button type="button" className="admin-link" onClick={() => { setNotice(""); setOpenBooking(booking); }}>
                     {booking.name}

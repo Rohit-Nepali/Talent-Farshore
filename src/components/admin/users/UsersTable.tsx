@@ -1,9 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { AdminIcon } from "@/components/icons/AdminIcon";
+import { useTableSearch } from "@/hooks/useTableSearch";
 import { dateTime, matches } from "@/lib/admin/format";
 import type { AdminUser, Role } from "@/lib/admin/types";
-import { EmptyState } from "../ui/EmptyState";
+import { NoResults } from "../ui/NoResults";
+import { openRow } from "../ui/openRow";
 import { StatusBadge } from "../ui/StatusBadge";
 import { TableSearch } from "../ui/TableSearch";
 import { CreateUserDialog } from "./CreateUserDialog";
@@ -19,7 +22,7 @@ interface UsersTableProps {
 }
 
 export function UsersTable({ users, roles, currentUserId, canCreate, canUpdate }: UsersTableProps) {
-  const [query, setQuery] = useState("");
+  const { query, setQuery, inputRef, clear } = useTableSearch();
   const [editing, setEditing] = useState<AdminUser | "new" | null>(null);
   const [notice, setNotice] = useState("");
   const shown = users.filter((user) => matches(query, user.email, ...user.roles.map((role) => role.name)));
@@ -35,12 +38,21 @@ export function UsersTable({ users, roles, currentUserId, canCreate, canUpdate }
   return (
     <>
       <div className="admin-toolbar">
-        <TableSearch label="Search email or role" value={query} onChange={setQuery} shown={shown.length} total={users.length} />
-        {canCreate && roles && <button type="button" className="btn" onClick={() => open("new")}>Add user</button>}
+        <TableSearch
+          label="Search email or role"
+          placeholder="For example, Super admin"
+          value={query}
+          inputRef={inputRef}
+          onChange={setQuery}
+          onClear={clear}
+          shown={shown.length}
+          total={users.length}
+        />
+        {canCreate && roles && <button type="button" className="btn" onClick={() => open("new")}><AdminIcon name="plus" />Add user</button>}
       </div>
       <p className="admin-notice" role="status">{notice}</p>
       {shown.length === 0 ? (
-        <EmptyState title="No users match" text="Try a shorter search." />
+        <NoResults noun="users" query={query} onClear={clear} />
       ) : (
         <table className="admin-table">
           <thead>
@@ -48,7 +60,7 @@ export function UsersTable({ users, roles, currentUserId, canCreate, canUpdate }
           </thead>
           <tbody>
             {shown.map((user) => (
-              <tr key={user.id}>
+              <tr key={user.id} className={canUpdate ? "is-clickable" : undefined} onClick={canUpdate ? openRow : undefined}>
                 <td>
                   {canUpdate
                     ? <button type="button" className="admin-link" onClick={() => open(user)}>{user.email}</button>
