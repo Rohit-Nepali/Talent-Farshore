@@ -1,3 +1,5 @@
+import { ButtonLink } from "@/components/ui/ButtonLink";
+import { LINKS } from "@/content/links";
 import { OpenRoles } from "./OpenRoles";
 import { TalentPreview } from "./TalentPreview";
 
@@ -12,6 +14,9 @@ export function Talent() {
         </p>
         <TalentPreview />
         <OpenRoles />
+        <p className="talent-more">
+          <ButtonLink href={`${LINKS.openRoles}?role=Another+role#apply`}>Join the talent pool →</ButtonLink>
+        </p>
       </div>
     </section>
   );

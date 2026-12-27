@@ -25,8 +25,8 @@ export const shortDay = (day: string) => plainSpaces(SHORT_DAY.format(new Date(d
 
 export const count = (value: number) => COUNT.format(value);
 
-/** Part of a record's ID, short enough to read out. */
-export const reference = (id: string) => id.slice(0, 8).toUpperCase();
+/** The random end of a record's ID, short enough to read out. The start is a timestamp, so it repeats. */
+export const reference = (id: string) => id.slice(-8).toUpperCase();
 
 /** Sydney time, wherever the admin is. */
 export const dateTime = (iso: string) => plainSpaces(DATE_TIME.format(new Date(iso)));

@@ -62,7 +62,7 @@ export function TimeStep({ ready, slotsByDay, timeZone, selected, expired, onCha
                 onChange={onChange}
               />
               <p className="time-expired" role="status">
-                {expired && "The time you chose is now too soon to book. Please pick another."}
+                {expired && "The time you chose is no longer available. Please pick another."}
               </p>
             </div>
           </>

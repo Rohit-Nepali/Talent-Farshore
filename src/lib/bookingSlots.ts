@@ -44,9 +44,9 @@ function getSlots(now: number): number[] {
 }
 
 /** Bookable times by day, as dated in the visitor's time zone. */
-export function getSlotsByDay(now: number, timeZone: string): Map<number, number[]> {
+export function getSlotsByDay(now: number, timeZone: string, isFree: (slot: number) => boolean): Map<number, number[]> {
   const days = new Map<number, number[]>();
-  for (const slot of getSlots(now)) {
+  for (const slot of getSlots(now).filter(isFree)) {
     const day = startOfDay(wallClock(timeZone, slot));
     days.set(day, [...(days.get(day) ?? []), slot]);
   }
@@ -72,15 +72,4 @@ export function slotSummary(slot: number, timeZone: string): string {
   const sydney = `${slotLabel(slot, OFFICE.timeZone)} (${zoneLabel(OFFICE.timeZone)})`;
   const same = offsetMinutes(timeZone, slot) === offsetMinutes(OFFICE.timeZone, slot);
   return same ? sydney : `${sydney}, ${slotLabel(slot, timeZone)} (${zoneLabel(timeZone)})`;
-}
-
-export function googleCalendarLink(slot: number): string {
-  const stamp = (time: number) => new Date(time).toISOString().replace(/[-:]|\.\d{3}/g, "");
-  const query = new URLSearchParams({
-    action: "TEMPLATE",
-    text: "Farshore Talent hiring call (to be confirmed)",
-    dates: `${stamp(slot)}/${stamp(slot + CALL.minutes * MINUTE)}`,
-    details: `Free ${CALL.minutes}-minute hiring call with Farshore Talent. We’ll confirm the time by email.`,
-  });
-  return `https://calendar.google.com/calendar/render?${query}`;
 }

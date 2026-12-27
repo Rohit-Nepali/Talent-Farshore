@@ -29,5 +29,3 @@ export const CLOSED_DATES = [
   "2027-12-27",
   "2027-12-28",
 ];
-
-export const FLEXIBLE_TIME = "No preference, please email me some times";

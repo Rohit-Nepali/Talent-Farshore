@@ -7,7 +7,7 @@
 .text-button:hover { text-decoration: underline; }
 .booking-card :is(button, a):focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
-.booking-card .btn:disabled { color: #5d6f84; background: #dbe5ee; border-color: #dbe5ee; cursor: not-allowed; transform: none; }
+:is(.booking-card, .form-card) .btn:disabled { color: #5d6f84; background: #dbe5ee; border-color: #dbe5ee; cursor: not-allowed; transform: none; }
 
 .booking-back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: -12px 0 12px; padding-right: 8px; font: 500 15px var(--font); color: var(--muted); background: none; border: 0; border-radius: 4px; cursor: pointer; }
 .booking-back:hover { color: var(--blue); }

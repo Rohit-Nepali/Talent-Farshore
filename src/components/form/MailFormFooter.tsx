@@ -1,20 +1,18 @@
-import { CONTACT_EMAIL } from "@/content/links";
+import { FormError } from "./FormError";
 
-/** Submit button, plus what to do next once the email app has been opened. */
-export function MailFormFooter({ button, opened }: { button: string; opened: boolean }) {
+interface MailFormFooterProps {
+  button: string;
+  state: "idle" | "sending" | "sent";
+  error: string | null;
+}
+
+/** Submit button, plus how sending went. */
+export function MailFormFooter({ button, state, error }: MailFormFooterProps) {
   return (
     <div className="form-footer">
-      <button type="submit" className="btn">{button}</button>
-      <p role="status">
-        {opened ? (
-          <>
-            Your email app should now be open with your details filled in. Press send to finish.
-            Nothing opened? Write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
-          </>
-        ) : (
-          "This opens an email to us with your details filled in."
-        )}
-      </p>
+      <button type="submit" className="btn" disabled={state !== "idle"}>{state === "sending" ? "Sending…" : button}</button>
+      {error && <FormError message={error} />}
+      <p role="status">{state === "sent" && "Thanks, our team has your profile."}</p>
     </div>
   );
 }

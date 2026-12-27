@@ -27,9 +27,8 @@ npm run dev   # http://localhost:3000
 
 ## Forms
 
-The public forms are not connected to the backend yet. `/book` and `/for-specialists` open the visitor's email
-app with their answers filled in (`src/hooks/useMailForm.ts`); replace the
-`mailto:` there to send them to a server. `/book?need=…` and
+`/book` and `/for-specialists` send to the API through
+`src/hooks/useSubmit.ts`. `/book?need=…` and
 `/for-specialists?role=…` prefill the forms. The backend is a
 separate NestJS service in `../server`, planned in `BACKEND_PLAN.md`.
 

@@ -1,6 +1,5 @@
-import { FLEXIBLE_TIME } from "@/content/booking";
-import { openMail, type MailEntry } from "@/hooks/useMailForm";
-import { slotSummary } from "@/lib/bookingSlots";
+import { FormError } from "@/components/form/FormError";
+import type { MailEntry } from "@/hooks/useMailForm";
 import { ChosenTime } from "./ChosenTime";
 import type { CallTime } from "./types";
 
@@ -8,16 +7,12 @@ interface BookingReviewProps {
   time: CallTime;
   timeZone: string;
   details: MailEntry[];
-  /** Returns false when the time can no longer be booked. */
-  onSend: () => boolean;
+  sending: boolean;
+  error: string | null;
+  onSend: () => void;
 }
 
-export function BookingReview({ time, timeZone, details, onSend }: BookingReviewProps) {
-  const send = () => {
-    if (!onSend()) return;
-    const preferred = time === null ? FLEXIBLE_TIME : slotSummary(time, timeZone);
-    openMail("Free 20-min hiring call", [["Preferred time", preferred], ...details]);
-  };
+export function BookingReview({ time, timeZone, details, sending, error, onSend }: BookingReviewProps) {
   return (
     <>
       <h3 tabIndex={-1}>Check your request</h3>
@@ -30,9 +25,9 @@ export function BookingReview({ time, timeZone, details, onSend }: BookingReview
           </div>
         ))}
       </dl>
-      <p className="muted">This opens an email to us with your details filled in.</p>
+      {error && <FormError message={error} />}
       <div className="booking-actions">
-        <button type="button" className="btn" onClick={send}>Request my free call</button>
+        <button type="button" className="btn" disabled={sending} onClick={onSend}>{sending ? "Sending…" : "Request my free call"}</button>
       </div>
     </>
   );

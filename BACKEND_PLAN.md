@@ -7,16 +7,15 @@ helmet, request ids, RFC 7807 error filter, health checks, throttler, dev
 mailer, booking availability, `POST /bookings`, `POST /applications`
 (transaction + slot constraint + outbox + idempotency + honeypot) and the
 outbox poller sending Mailpit mail/ICS. The phase 3 admin API is built except
-the retention job, and the admin UI is at `/admin` in `redesign_full`. The public
-forms are not connected yet; `/book` and `/for-specialists` still use the
-`mailto:` in `src/hooks/useMailForm.ts`. Marketing pages, talent profiles and all copy stay
+the retention job, and the admin UI is at `/admin` in `redesign_full`. Phase 4 is
+done: `/book` and `/for-specialists` send to the API through
+`src/hooks/useSubmit.ts`. Marketing pages, talent profiles and all copy stay
 static in `redesign_full/src/content`.
 
 Start with the core: database, API, validation, auth, and security
 configuration. Add caching, queues, WebSockets, replication and sharding only
 when a trigger in section 8 is actually hit. Development mail uses Nodemailer
-to local Mailpit; production mail and infrastructure are discussed later and
-deliberately not configured.
+to local Mailpit; production mail and infrastructure are out of scope.
 
 ## 1. Shape
 
@@ -47,9 +46,8 @@ NestJS 11, Node 22 LTS, TypeScript strict, Prisma 6, PostgreSQL 16.
 `class-validator` + `class-transformer` with a global `ValidationPipe`;
 `@nestjs/config` with env validation (fail fast at boot); `helmet`;
 `argon2`; `nodemailer` for **development only** (local Mailpit SMTP; production
-transport/provider to be decided later and throws until configured);
-`@nestjs/terminus` health checks; `@nestjs/swagger` behind admin auth (off in
-production, not installed yet). `@nestjs/throttler` for basic limits while
+transport is out of scope and throws);
+`@nestjs/terminus` health checks. `@nestjs/throttler` for basic limits while
 there is one replica. Tests use Vitest (`node:test`-style unit tests are fine
 too).
 
@@ -85,9 +83,11 @@ databases). UUIDv7 ids, `timestamptz`, enums for status. Tables:
   slotStart (null = flexible), timeZone, status (`NEW`/`HANDLED`/`CANCELLED`),
   timestamps. IPs are not stored.
   Indexes: `(status, createdAt desc)`, `(createdAt desc)`, `(email)`.
-- `BookingSlot` — `slotStart` unique, `bookingId` unique FK. The unique
-  constraint is what prevents double-booking: in one transaction insert slot
-  hold (P2002 → 409 "that time was just taken") + request + outbox row.
+- `BookingSlot` — `slotStart` unique, `bookingId` unique FK. The
+  `BookingSlot_no_overlap` exclusion constraint prevents double-booking and
+  overlapping 20-minute calls (one call at a time for the whole team): in one
+  transaction insert slot hold (violation → 409 "that time was just taken") +
+  request + outbox row. Changing `CALL.minutes` needs a migration to match.
   Cancelling deletes the hold row.
 - `OutboxEvent` — `type`, `payload jsonb`, `status`, `attempts`,
   `availableAt`, `lastError`, timestamps. Index `(status, availableAt)`.
@@ -141,18 +141,14 @@ webhooks, calendar API sync, OpenAPI-generated client.
 ## 5. Security baseline (do in phase 1, before any public traffic)
 
 - **Secrets/config**: all secrets from env validated at boot, never in the
-  repo or client bundle; `.env` only local; least-privilege DB roles (runtime
-  role DML only, migration role DDL).
-- **Transport / network**: HTTPS at the proxy, HSTS, secure cookies; Postgres
-  on the private network reachable only from the API security group; no
-  public DB/admin hostnames.
+  repo or client bundle; `.env` only local.
 - **Input**: global `ValidationPipe` (`whitelist`, `forbidNonWhitelisted`),
   length caps on every field, URL restricted to http(s), control chars
   stripped; Prisma parameterized queries only (`$queryRaw` via `Prisma.sql`
   if ever needed); React escapes output; do not build HTML from user input.
 - **Headers**: `helmet`, no `X-Powered-By`, no stack traces in responses,
   body size limit, trust exactly the configured proxy hops so
-  `X-Forwarded-For` cannot be spoofed. Swagger off in production.
+  `X-Forwarded-For` cannot be spoofed.
 - **Admin auth**: argon2id password hash, opaque session token stored hashed
   in an HttpOnly + Secure + SameSite=Strict cookie, rotated on login, idle and
   absolute expiry, revocable; failed logins throttled. No public-user auth.
@@ -191,16 +187,12 @@ webhooks, calendar API sync, OpenAPI-generated client.
 - **Logs**: structured JSON with `requestId`, route, status, duration, error
   code — no PII. Minimal metrics/alerts at first: 5xx rate, readiness
   failures, outbox `FAILED` > 0.
-- **Backups**: managed automatic backups + a documented restore test before
-  launch.
-
 Deferred to section 8: circuit breaker, Redis/BullMQ, replicas, failure
 drills, load tests, tracing, sharding.
 
 ## 7. Phases
 
-1. **Foundation and security config** (scaffolded; DB roles, proxy trust env
-   and production settings later): `server/` created, env validation, Prisma
+1. **Foundation and security config**: `server/` created, env validation, Prisma
    schema + initial migration, global
    ValidationPipe, problem+json filter, helmet, requestId, health checks,
    shutdown hooks, dev mailer. No public routes yet.
@@ -243,9 +235,6 @@ motion).
 
 ## 9. Decisions to confirm before phase 1
 
-- Production infrastructure (hosting, managed Postgres/backups, mail provider
-  and sending domain) is to be discussed later; dev uses a locally
-  installed Postgres, a local SMTP catcher and Nodemailer only.
 - Repo/remote for `server/` (new top-level folder; not inside
   `redesign_full/`'s git remote).
 - Whether MFA is needed for the first admin login.
