@@ -122,12 +122,12 @@ global filter. Cursor pagination on admin lists.
 
 | Method | Path | Auth | Notes |
 |---|---|---|---|
-| GET | `/api/v1/booking/availability?from&to` | public, limited | Server-authoritative taken/free slot starts |
+| GET | `/api/v1/booking/availability` | public, limited | Server-authoritative taken/free slot starts |
 | POST | `/api/v1/bookings` | public, limited, `Idempotency-Key` | 201 `{id}`; 409 slot taken; 422 validation |
 | POST | `/api/v1/applications` | public, limited, `Idempotency-Key` | 201 `{id}`; 422 validation |
 | POST | `/api/v1/admin/auth/login` / `logout` | public / admin | Sets/revokes session cookie |
 | GET | `/api/v1/admin/auth/me`, `/admin/overview` | admin session | Current user; inbox counts |
-| GET | `/api/v1/admin/bookings`, `/applications` (and `/:id`) | `*.read` | Inbox list (cursor + status filter), detail |
+| GET | `/api/v1/admin/bookings`, `/applications` | `*.read` | Inbox list (cursor + status filter) |
 | PATCH | `/api/v1/admin/bookings/:id`, `/applications/:id` | `*.update` | `HANDLED` |
 | POST | `/api/v1/admin/bookings/:id/cancel` | `bookings.cancel` | Cancels and frees the slot |
 | GET/POST/PATCH | `/api/v1/admin/users` | `users.*` | Accounts, roles, disable, password reset |

@@ -1,3 +1,5 @@
+import type { START_TIMES, TEAM_SIZES } from "@/content/booking";
+
 /** Shapes returned by the NestJS admin API (server/src/admin). Dates arrive as ISO strings. */
 
 /** Keys the UI checks. The backend enforces them; see server/src/admin/permissions.ts. */
@@ -31,9 +33,9 @@ export interface Booking {
   name: string;
   email: string;
   company: string;
-  teamSize: "ONE_TO_TEN" | "ELEVEN_TO_FIFTY" | "FIFTY_ONE_TO_TWO_HUNDRED" | "OVER_TWO_HUNDRED";
+  teamSize: keyof typeof TEAM_SIZES;
   need: string;
-  startPref: "ASAP" | "ONE_TWO_MONTHS" | "EXPLORING";
+  startPref: keyof typeof START_TIMES;
   /** Null when the visitor asked for times by email. */
   slotStart: string | null;
   timeZone: string;

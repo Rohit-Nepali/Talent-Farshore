@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Problems } from "@/components/problems/Problems";
 import { Services } from "@/components/services/Services";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { PageHero } from "@/components/ui/PageHero";
@@ -24,7 +23,6 @@ export default function ServicesPage() {
         <ButtonLink href="/how-it-works" variant="ghost">See how it works</ButtonLink>
       </PageHero>
       <Services standalone />
-      {/* <Problems /> */}
       <WorkStory />
     </>
   );

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { STATUS_LABELS, TEAM_SIZE_LABELS } from "@/content/admin";
+import { STATUS_LABELS } from "@/content/admin";
+import { TEAM_SIZES } from "@/content/booking";
 import { dateTime, reference, sydneySlot } from "@/lib/admin/format";
 import type { Booking, BookingStatus } from "@/lib/admin/types";
 import { EmptyState } from "../ui/EmptyState";
@@ -48,7 +49,7 @@ export function BookingsTable({ bookings, status, canHandle, canCancel }: Bookin
                   <small>{booking.email}</small>
                 </td>
                 <td data-label="Reference"><code>{reference(booking.id)}</code></td>
-                <td data-label="Company"><div>{booking.company}<small>{TEAM_SIZE_LABELS[booking.teamSize]}</small></div></td>
+                <td data-label="Company"><div>{booking.company}<small>{TEAM_SIZES[booking.teamSize]}</small></div></td>
                 <td data-label="Call time (Sydney)">{booking.slotStart ? sydneySlot(booking.slotStart) : "Suggest times by email"}</td>
                 <td data-label="Received">{dateTime(booking.createdAt)}</td>
                 <td data-label="Status"><SubmissionBadge status={booking.status} /></td>

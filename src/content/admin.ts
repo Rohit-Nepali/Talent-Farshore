@@ -1,5 +1,5 @@
 import type { AdminIconName } from "@/components/icons/AdminIcon";
-import type { ApplicationStatus, Booking, BookingStatus, PermissionKey } from "@/lib/admin/types";
+import type { ApplicationStatus, BookingStatus, PermissionKey } from "@/lib/admin/types";
 
 export interface AdminNavItem {
   label: string;
@@ -26,19 +26,6 @@ export const STATUS_LABELS: Record<BookingStatus | ApplicationStatus, string> = 
 
 export const BOOKING_STATUSES: BookingStatus[] = ["NEW", "HANDLED", "CANCELLED"];
 export const APPLICATION_STATUSES: ApplicationStatus[] = ["NEW", "HANDLED"];
-
-export const TEAM_SIZE_LABELS: Record<Booking["teamSize"], string> = {
-  ONE_TO_TEN: "1–10 staff",
-  ELEVEN_TO_FIFTY: "11–50 staff",
-  FIFTY_ONE_TO_TWO_HUNDRED: "51–200 staff",
-  OVER_TWO_HUNDRED: "200+ staff",
-};
-
-export const START_LABELS: Record<Booking["startPref"], string> = {
-  ASAP: "As soon as possible",
-  ONE_TWO_MONTHS: "Within 1–2 months",
-  EXPLORING: "Just exploring options",
-};
 
 /** Account groups on the users page. The keys go in its address. */
 export const USER_GROUPS = { active: "Active", disabled: "Disabled", recent: "Added in 30 days" } as const;

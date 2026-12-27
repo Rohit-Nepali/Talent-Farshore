@@ -3,8 +3,19 @@ export const CALL_OUTCOMES = [
   "A hiring timeline you can plan around",
   "Sample profiles matched to your stack",
 ];
-export const TEAM_SIZES = ["1–10 staff", "11–50 staff", "51–200 staff", "200+ staff"];
-export const START_TIMES = ["As soon as possible", "Within 1–2 months", "Just exploring options"];
+
+/** Labels by the API's names, in the order the form lists them. */
+export const TEAM_SIZES = {
+  ONE_TO_TEN: "1–10 staff",
+  ELEVEN_TO_FIFTY: "11–50 staff",
+  FIFTY_ONE_TO_TWO_HUNDRED: "51–200 staff",
+  OVER_TWO_HUNDRED: "200+ staff",
+};
+export const START_TIMES = {
+  ASAP: "As soon as possible",
+  ONE_TWO_MONTHS: "Within 1–2 months",
+  EXPLORING: "Just exploring options",
+};
 
 /** Bookable times, within the hours of OFFICE in company.ts. */
 export const CALL = {

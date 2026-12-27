@@ -2,9 +2,8 @@ import type { CallTime } from "@/components/booking/types";
 import { START_TIMES, TEAM_SIZES } from "@/content/booking";
 import type { MailEntry } from "@/hooks/useMailForm";
 
-/** The API's names for TEAM_SIZES and START_TIMES, in the same order. */
-const TEAM_SIZE_KEYS = ["ONE_TO_TEN", "ELEVEN_TO_FIFTY", "FIFTY_ONE_TO_TWO_HUNDRED", "OVER_TWO_HUNDRED"];
-const START_KEYS = ["ASAP", "ONE_TWO_MONTHS", "EXPLORING"];
+/** The API's name for a chosen label. */
+const keyOf = (labels: Record<string, string>, label: string) => Object.keys(labels).find((key) => labels[key] === label);
 
 /** Turns the booking form's answers into the body of POST /bookings. */
 export function bookingBody(entries: MailEntry[], time: CallTime, timeZone: string) {
@@ -13,9 +12,9 @@ export function bookingBody(entries: MailEntry[], time: CallTime, timeZone: stri
     name: answers["Your name"],
     email: answers["Work email"],
     company: answers["Company"],
-    teamSize: TEAM_SIZE_KEYS[TEAM_SIZES.indexOf(answers["Team size"])],
+    teamSize: keyOf(TEAM_SIZES, answers["Team size"]),
     need: answers["Role, skills or project"],
-    startPref: START_KEYS[START_TIMES.indexOf(answers["Preferred start"])],
+    startPref: keyOf(START_TIMES, answers["Preferred start"]),
     slotStart: time,
     timeZone,
   };

@@ -1,6 +1,6 @@
 "use client";
 
-import { START_LABELS, TEAM_SIZE_LABELS } from "@/content/admin";
+import { START_TIMES, TEAM_SIZES } from "@/content/booking";
 import { useAdminAction } from "@/hooks/useAdminAction";
 import { dateTime, reference, sydneySlot } from "@/lib/admin/format";
 import { adminRequest } from "@/lib/admin/request";
@@ -36,9 +36,9 @@ export function BookingDialog({ booking, canHandle, canCancel, onDone, onClose }
         <div><dt>Reference</dt><dd><code>{reference(id)}</code></dd></div>
         <div><dt>Call time</dt><dd>{slotStart ? slotSummary(Date.parse(slotStart), booking.timeZone) : "None chosen. Suggest times by email."}</dd></div>
         <div><dt>Email</dt><dd><a href={`mailto:${booking.email}`}>{booking.email}</a></dd></div>
-        <div><dt>Company</dt><dd>{booking.company}, {TEAM_SIZE_LABELS[booking.teamSize]}</dd></div>
+        <div><dt>Company</dt><dd>{booking.company}, {TEAM_SIZES[booking.teamSize]}</dd></div>
         <div><dt>What they need</dt><dd>{booking.need}</dd></div>
-        <div><dt>Preferred start</dt><dd>{START_LABELS[booking.startPref]}</dd></div>
+        <div><dt>Preferred start</dt><dd>{START_TIMES[booking.startPref]}</dd></div>
         <div><dt>Received</dt><dd>{dateTime(booking.createdAt)}</dd></div>
         {booking.handledAt && <div><dt>Handled</dt><dd>{dateTime(booking.handledAt)}</dd></div>}
         {booking.cancelledAt && <div><dt>Cancelled</dt><dd>{dateTime(booking.cancelledAt)}</dd></div>}

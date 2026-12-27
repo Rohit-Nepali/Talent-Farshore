@@ -36,14 +36,14 @@ export function BookingForm({ need = "", time, timeZone, onNext }: BookingFormPr
         <TextField label="Your name" autoComplete="name" required />
         <TextField label="Work email" type="email" autoComplete="email" required />
         <TextField label="Company" autoComplete="organization" required />
-        <SelectField label="Team size" options={TEAM_SIZES} defaultValue={TEAM_SIZES[1]} />
+        <SelectField label="Team size" options={Object.values(TEAM_SIZES)} defaultValue={TEAM_SIZES.ELEVEN_TO_FIFTY} />
         <TextField
           label="Role, skills or project"
           placeholder="e.g. Senior React and Node.js engineer"
           defaultValue={need}
           required
         />
-        <SelectField label="Preferred start" options={START_TIMES} />
+        <SelectField label="Preferred start" options={Object.values(START_TIMES)} />
         <div className="form-footer">
           <button type="submit" className="btn" disabled={!valid}>Next</button>
           {!valid && <p>Fill in every field marked *, with a valid work email, to continue.</p>}
