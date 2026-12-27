@@ -70,11 +70,3 @@ SVGs with moving parts are React components, because page CSS and scroll
 position cannot reach inside an `<img>`. The files in
 `public/assets/illustrations` are their reference copies; editing those does
 not change the page.
-
-## Archived sections
-
-`src/components/legacy/` holds the previous homepage. Nothing imports it. To
-see it, render `LegacyHome` from a route and import `legacy/legacy.css` there
-(its Tailwind and base styles clash with the current ones, so keep it on its
-own route with its own root layout). The old root layout, with the Geist fonts
-and `JoinModal`, is in git history.

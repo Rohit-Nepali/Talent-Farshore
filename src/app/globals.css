@@ -1,5 +1,4 @@
-/* Plain CSS, one file per part of the page. The former Tailwind stylesheet
-   is kept with the archived sections in src/components/legacy/legacy.css. */
+/* Plain CSS, one file per part of the page. */
 @import "../styles/base.css";
 @import "../styles/header.css";
 @import "../styles/hero.css";
