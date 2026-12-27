@@ -16,6 +16,12 @@
 .booking-progress li { padding-top: 8px; font-size: 14px; color: var(--muted); border-top: 3px solid #cbd8e5; transition: border-color 0.3s; }
 .booking-progress .is-reached { border-color: var(--blue); }
 .booking-progress [aria-current] { font-weight: 700; color: var(--ink); }
+.booking-progress svg { width: 14px; height: 14px; margin-left: 4px; vertical-align: -2px; color: #1f7a55; }
+
+.booking-done-title { display: flex; align-items: center; gap: 10px; }
+.booking-done-icon { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; color: #fff; background: #1f7a55; border-radius: 50%; }
+.booking-done-icon svg { width: 20px; height: 20px; }
+.booking-done-actions { display: flex; gap: 12px; margin-bottom: 20px; }
 
 /* ---------- Time ---------- */
 /* The height holds the space until the visitor's times are known. */
@@ -76,4 +82,6 @@
   .time-column ul { height: 226px; }
   .time-column li, .time-footer button { height: 44px; }
   .booking-review div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .booking-done-actions { flex-direction: column; }
+  .booking-done-actions .btn { width: 100%; }
 }

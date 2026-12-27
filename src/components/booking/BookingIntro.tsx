@@ -18,7 +18,7 @@ export function BookingIntro() {
         <br />
         North Sydney NSW 2060
         <br />
-        {OFFICE.days}, {OFFICE.hours} AEST
+        {OFFICE.days}, {OFFICE.hours} Sydney time
       </p>
     </div>
   );
