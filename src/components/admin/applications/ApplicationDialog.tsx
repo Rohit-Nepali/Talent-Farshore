@@ -5,6 +5,7 @@ import { dateTime, reference } from "@/lib/admin/format";
 import { adminRequest } from "@/lib/admin/request";
 import type { Application } from "@/lib/admin/types";
 import { AdminDialog } from "../ui/AdminDialog";
+import { Button } from "../ui/Button";
 import { SubmissionBadge } from "../ui/SubmissionBadge";
 
 interface ApplicationDialogProps {
@@ -36,7 +37,7 @@ export function ApplicationDialog({ application, canHandle, onDone, onClose }: A
       {error && <p className="admin-error" role="alert">{error}</p>}
       {canHandle && status === "NEW" && (
         <div className="admin-dialog-foot">
-          <button type="button" className="btn" disabled={pending} onClick={markHandled}>Mark as handled</button>
+          <Button icon="check" label="Mark as handled" loading={pending} onClick={markHandled} />
         </div>
       )}
     </AdminDialog>

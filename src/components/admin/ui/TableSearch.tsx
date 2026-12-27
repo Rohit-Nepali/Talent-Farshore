@@ -22,7 +22,7 @@ export function TableSearch({ label, placeholder, value, inputRef, onChange, onC
           <AdminIcon name="search" />
           <input ref={inputRef} id={id} type="search" autoComplete="off" placeholder={placeholder} value={value} onChange={(event) => onChange(event.target.value)} />
           {value && (
-            <button type="button" aria-label="Clear search" onClick={onClear}><AdminIcon name="close" /></button>
+            <button type="button" aria-label="Clear search" onClick={onClear}><AdminIcon name="reset" /></button>
           )}
         </div>
       </div>

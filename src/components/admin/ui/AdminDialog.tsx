@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
+import { AdminIcon } from "@/components/icons/AdminIcon";
 
 interface AdminDialogProps { title: string; onClose: () => void; children: ReactNode }
 
@@ -26,7 +27,7 @@ export function AdminDialog({ title, onClose, children }: AdminDialogProps) {
     >
       <div className="admin-dialog-head">
         <h2 id={titleId}>{title}</h2>
-        <button type="button" className="admin-close" aria-label="Close" onClick={() => ref.current?.close()}>×</button>
+        <button type="button" className="admin-close" aria-label="Close" onClick={() => ref.current?.close()}><AdminIcon name="close" /></button>
       </div>
       {children}
     </dialog>

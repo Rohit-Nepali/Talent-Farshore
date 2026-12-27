@@ -1,8 +1,9 @@
 "use client";
 
 import { useFormStatus } from "react-dom";
+import { Button } from "./Button";
 
 export function FilterSubmit() {
   const { pending } = useFormStatus();
-  return <button type="submit" className="btn" disabled={pending}>{pending ? "Applying…" : "Apply"}</button>;
+  return <Button type="submit" icon="filter" label="Apply" loading={pending} />;
 }

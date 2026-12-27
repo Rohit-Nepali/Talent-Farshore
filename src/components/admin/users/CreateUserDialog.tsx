@@ -7,6 +7,7 @@ import { useAdminAction } from "@/hooks/useAdminAction";
 import { adminRequest } from "@/lib/admin/request";
 import type { Role } from "@/lib/admin/types";
 import { AdminDialog } from "../ui/AdminDialog";
+import { Button } from "../ui/Button";
 import { PasswordField } from "./PasswordField";
 import { RolePicker } from "./RolePicker";
 
@@ -31,7 +32,7 @@ export function CreateUserDialog({ roles, onDone, onClose }: CreateUserDialogPro
         <RolePicker roles={roles} selected={roleKeys} onChange={setRoleKeys} />
         {error && <p className="admin-error" role="alert">{error}</p>}
         <div className="admin-actions">
-          <button type="submit" className="btn" disabled={pending || roleKeys.length === 0}>{pending ? "Adding…" : "Add user"}</button>
+          <Button type="submit" icon="plus" label="Add user" loading={pending} disabled={roleKeys.length === 0} />
         </div>
       </form>
     </AdminDialog>

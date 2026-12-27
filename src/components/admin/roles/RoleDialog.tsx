@@ -6,6 +6,7 @@ import { useAdminAction } from "@/hooks/useAdminAction";
 import { adminRequest } from "@/lib/admin/request";
 import type { Role } from "@/lib/admin/types";
 import { AdminDialog } from "../ui/AdminDialog";
+import { Button } from "../ui/Button";
 import { ConfirmAction } from "../ui/ConfirmAction";
 import { AssignedUsers } from "./AssignedUsers";
 import { PermissionMatrix } from "./PermissionMatrix";
@@ -61,7 +62,7 @@ export function RoleDialog({ role, catalog, assigned, editable, onDone, onClose 
         {role && role.userCount > 0 && <p className="muted">Changes apply to {role.userCount === 1 ? "1 user" : `${role.userCount} users`} straight away.</p>}
         {error && <p className="admin-error" role="alert">{error}</p>}
         <div className="admin-actions">
-          <button type="submit" className="btn" disabled={pending}>{pending ? "Saving…" : role ? "Save changes" : "Create role"}</button>
+          <Button type="submit" icon={role ? "check" : "plus"} label={role ? "Save changes" : "Create role"} loading={pending} />
         </div>
       </form>
       {role && assigned && <AssignedUsers emails={assigned} />}
@@ -72,8 +73,11 @@ export function RoleDialog({ role, catalog, assigned, editable, onDone, onClose 
           ) : (
             <ConfirmAction
               label="Delete role"
+              labelIcon="trash"
               confirmLabel="Yes, delete role"
+              confirmIcon="trash"
               keepLabel="Keep role"
+              keepIcon="arrowLeft"
               pending={pending}
               onConfirm={() => run(() => adminRequest("DELETE", `/roles/${role.id}`), () => onDone(`${role.name} is deleted.`))}
             >

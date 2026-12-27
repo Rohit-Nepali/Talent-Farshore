@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { AdminIcon } from "@/components/icons/AdminIcon";
 import { useTableSearch } from "@/hooks/useTableSearch";
 import { dateTime, matches } from "@/lib/admin/format";
 import type { AdminUser, AuditLog, Role } from "@/lib/admin/types";
+import { Button } from "../ui/Button";
 import { EmptyState } from "../ui/EmptyState";
 import { NoResults } from "../ui/NoResults";
 import { openRow } from "../ui/openRow";
@@ -51,7 +51,7 @@ export function UsersTable({ users, roles, logs, currentUserId, canCreate, canUp
           shown={shown.length}
           total={users.length}
         />
-        {canCreate && roles && <button type="button" className="btn" onClick={() => open("new")}><AdminIcon name="plus" />Add user</button>}
+        {canCreate && roles && <Button icon="plus" label="Add user" onClick={() => open("new")} />}
       </div>
       <p className="admin-notice" role="status">{notice}</p>
       {users.length === 0 ? (

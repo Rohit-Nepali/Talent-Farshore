@@ -7,6 +7,7 @@ import { adminRequest } from "@/lib/admin/request";
 import type { Booking } from "@/lib/admin/types";
 import { slotSummary } from "@/lib/bookingSlots";
 import { AdminDialog } from "../ui/AdminDialog";
+import { Button } from "../ui/Button";
 import { ConfirmAction } from "../ui/ConfirmAction";
 import { SubmissionBadge } from "../ui/SubmissionBadge";
 
@@ -48,12 +49,21 @@ export function BookingDialog({ booking, canHandle, canCancel, onDone, onClose }
         <div className="admin-dialog-foot">
           {showHandle && (
             <div>
-              <button type="button" className="btn" disabled={pending} onClick={markHandled}>Mark as handled</button>
+              <Button icon="check" label="Mark as handled" loading={pending} onClick={markHandled} />
               <p className="muted">You’ve dealt with this request.{slotStart && " The call time stays reserved."}</p>
             </div>
           )}
           {showCancel && (
-            <ConfirmAction label="Cancel booking" confirmLabel="Yes, cancel booking" keepLabel="Keep booking" pending={pending} onConfirm={cancel}>
+            <ConfirmAction
+              label="Cancel booking"
+              labelIcon="close"
+              confirmLabel="Yes, cancel booking"
+              confirmIcon="close"
+              keepLabel="Keep booking"
+              keepIcon="arrowLeft"
+              pending={pending}
+              onConfirm={cancel}
+            >
               {slotStart && <>This frees {sydneySlot(slotStart)} for someone else. </>}
               It can’t be undone, and {name} won’t be told automatically, so email them yourself.
             </ConfirmAction>

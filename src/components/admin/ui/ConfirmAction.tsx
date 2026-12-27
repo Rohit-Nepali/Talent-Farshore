@@ -1,12 +1,17 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import type { AdminIconName } from "@/components/icons/AdminIcon";
+import { Button } from "./Button";
 
 interface ConfirmActionProps {
   /** The button that starts it, and the one that goes through with it. */
   label: string;
+  labelIcon: AdminIconName;
   confirmLabel: string;
+  confirmIcon: AdminIconName;
   keepLabel: string;
+  keepIcon: AdminIconName;
   pending: boolean;
   onConfirm: () => void;
   /** What will happen. */
@@ -14,19 +19,17 @@ interface ConfirmActionProps {
 }
 
 /** A destructive action that explains itself before it runs. */
-export function ConfirmAction({ label, confirmLabel, keepLabel, pending, onConfirm, children }: ConfirmActionProps) {
+export function ConfirmAction({ label, labelIcon, confirmLabel, confirmIcon, keepLabel, keepIcon, pending, onConfirm, children }: ConfirmActionProps) {
   const [asking, setAsking] = useState(false);
   if (!asking) {
-    return <button type="button" className="btn btn-danger-outline" disabled={pending} onClick={() => setAsking(true)}>{label}</button>;
+    return <Button variant="danger" icon={labelIcon} label={label} disabled={pending} onClick={() => setAsking(true)} />;
   }
   return (
     <div className="admin-confirm" role="group" aria-label={label}>
       <p>{children}</p>
       <div className="admin-actions">
-        <button type="button" className="btn btn-danger" disabled={pending} onClick={onConfirm}>
-          {pending ? "Working…" : confirmLabel}
-        </button>
-        <button type="button" className="btn btn-outline" autoFocus disabled={pending} onClick={() => setAsking(false)}>{keepLabel}</button>
+        <Button variant="danger" icon={confirmIcon} label={confirmLabel} loading={pending} onClick={onConfirm} />
+        <Button variant="secondary" icon={keepIcon} label={keepLabel} autoFocus disabled={pending} onClick={() => setAsking(false)} />
       </div>
     </div>
   );

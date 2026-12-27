@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { AdminIcon } from "@/components/icons/AdminIcon";
 import { count, humanize } from "@/lib/admin/format";
 import type { AdminUser, Role } from "@/lib/admin/types";
+import { Button } from "../ui/Button";
 import { StatusBadge } from "../ui/StatusBadge";
 import { RoleDialog } from "./RoleDialog";
 
@@ -38,7 +38,7 @@ export function RoleCards({ roles, users, canManage }: RoleCardsProps) {
     <>
       <div className="admin-toolbar">
         <p className="muted">Built-in roles can be assigned but not changed.</p>
-        {canManage && <button type="button" className="btn" onClick={() => show("new")}><AdminIcon name="plus" />Create role</button>}
+        {canManage && <Button icon="plus" label="Create role" onClick={() => show("new")} />}
       </div>
       <p className="admin-notice" role="status">{notice}</p>
       <ul className="admin-roles">
@@ -54,9 +54,13 @@ export function RoleCards({ roles, users, canManage }: RoleCardsProps) {
               <div><dt>Permissions</dt><dd>{role.permissionKeys.length} of {catalog.length}</dd></div>
             </dl>
             <p className="admin-roles-summary">{summary(role.permissionKeys)}</p>
-            <button type="button" className="btn btn-outline" onClick={() => show(role)}>
-              {canEdit(role) ? "Edit role" : "View role"}<span className="admin-sr">: {role.name}</span>
-            </button>
+            <Button
+              variant="secondary"
+              icon={canEdit(role) ? "pencil" : "eye"}
+              label={canEdit(role) ? "Edit role" : "View role"}
+              aria-label={`${canEdit(role) ? "Edit role" : "View role"}: ${role.name}`}
+              onClick={() => show(role)}
+            />
           </li>
         ))}
       </ul>

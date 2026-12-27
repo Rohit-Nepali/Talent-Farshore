@@ -8,6 +8,7 @@ import { adminRequest } from "@/lib/admin/request";
 import type { AdminUser, AuditLog, Role } from "@/lib/admin/types";
 import { ActivityList } from "../ui/ActivityList";
 import { AdminDialog } from "../ui/AdminDialog";
+import { Button } from "../ui/Button";
 import { ConfirmAction } from "../ui/ConfirmAction";
 import { StatusBadge } from "../ui/StatusBadge";
 import { PasswordField } from "./PasswordField";
@@ -69,9 +70,7 @@ export function UserDialog({ user, roles, logs, isSelf, canUpdate, onDone, onClo
             </p>
             {error && <p className="admin-error" role="alert">{error}</p>}
             <div className="admin-actions">
-              <button type="submit" className="btn" disabled={pending || roleKeys.length === 0 || (!rolesChanged && !password)}>
-                {pending ? "Saving…" : "Save changes"}
-              </button>
+              <Button type="submit" icon="check" label="Save changes" loading={pending} disabled={roleKeys.length === 0 || (!rolesChanged && !password)} />
             </div>
           </form>
         </section>
@@ -79,11 +78,18 @@ export function UserDialog({ user, roles, logs, isSelf, canUpdate, onDone, onClo
       {canUpdate && !isSelf && (
         <div className="admin-dialog-foot">
           {user.disabledAt ? (
-            <button type="button" className="btn btn-outline" disabled={pending} onClick={() => update({ disabled: false }, `${user.email} can sign in again.`)}>
-              Enable account
-            </button>
+            <Button variant="secondary" icon="unlock" label="Enable account" loading={pending} onClick={() => update({ disabled: false }, `${user.email} can sign in again.`)} />
           ) : (
-            <ConfirmAction label="Disable account" confirmLabel="Yes, disable account" keepLabel="Keep account" pending={pending} onConfirm={() => update({ disabled: true }, `${user.email} is disabled.`)}>
+            <ConfirmAction
+              label="Disable account"
+              labelIcon="lock"
+              confirmLabel="Yes, disable account"
+              confirmIcon="lock"
+              keepLabel="Keep account"
+              keepIcon="arrowLeft"
+              pending={pending}
+              onConfirm={() => update({ disabled: true }, `${user.email} is disabled.`)}
+            >
               {user.email} is signed out everywhere and can’t sign in until you enable the account again.
             </ConfirmAction>
           )}

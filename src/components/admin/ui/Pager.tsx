@@ -1,6 +1,6 @@
-import { ButtonLink } from "@/components/ui/ButtonLink";
 import { count } from "@/lib/admin/format";
 import { hrefWith } from "@/lib/admin/listFilters";
+import { Button } from "./Button";
 
 interface PagerProps {
   path: string;
@@ -16,8 +16,8 @@ export function Pager({ path, params, nextCursor, shown }: PagerProps) {
     <nav className="admin-pager" aria-label="Pages">
       <p className="muted" role="status">Showing {count(shown)} on this page</p>
       <div className="admin-actions">
-        {params.cursor && <ButtonLink href={hrefWith(path, { ...params, cursor: undefined })} variant="outline">Back to newest</ButtonLink>}
-        {nextCursor && <ButtonLink href={hrefWith(path, { ...params, cursor: nextCursor })} variant="outline">Older results</ButtonLink>}
+        {params.cursor && <Button href={hrefWith(path, { ...params, cursor: undefined })} variant="secondary" icon="arrowLeft" label="Back to newest" />}
+        {nextCursor && <Button href={hrefWith(path, { ...params, cursor: nextCursor })} variant="secondary" icon="arrowRight" iconPosition="right" label="Older results" />}
       </div>
     </nav>
   );

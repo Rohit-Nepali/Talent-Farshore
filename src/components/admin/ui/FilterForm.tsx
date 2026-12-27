@@ -1,8 +1,8 @@
 import Form from "next/form";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { TextField } from "@/components/form/TextField";
 import type { ListFilters } from "@/lib/admin/listFilters";
+import { Button } from "./Button";
 import { FilterSubmit } from "./FilterSubmit";
 
 interface FilterFormProps {
@@ -35,7 +35,7 @@ export function FilterForm({ path, filters, searchLabel, placeholder, children, 
       </div>
       <div className="admin-actions">
         <FilterSubmit />
-        {(q || from || to || status || extraActive) && <Link href={path} scroll={false} className="btn btn-outline">Clear</Link>}
+        {(q || from || to || status || extraActive) && <Button href={path} scroll={false} variant="secondary" icon="reset" label="Clear" />}
       </div>
     </Form>
   );

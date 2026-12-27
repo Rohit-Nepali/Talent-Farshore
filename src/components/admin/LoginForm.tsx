@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { TextField } from "@/components/form/TextField";
 import { adminRequest, leaveTo } from "@/lib/admin/request";
+import { Button } from "./ui/Button";
 
 export function LoginForm() {
   const expired = useSearchParams().has("expired");
@@ -31,7 +32,7 @@ export function LoginForm() {
       <TextField label="Email" type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} />
       <TextField label="Password" type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} />
       {error && <p className="admin-error" role="alert">{error}</p>}
-      <button type="submit" className="btn" disabled={pending}>{pending ? "Signing in…" : "Sign in"}</button>
+      <Button type="submit" icon="logIn" label="Sign in" loading={pending} />
     </form>
   );
 }
