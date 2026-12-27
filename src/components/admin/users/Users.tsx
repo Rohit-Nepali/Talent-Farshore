@@ -31,8 +31,8 @@ export async function Users({ searchParams }: { searchParams: Promise<ListParams
       <StatFilter
         label="Filter users"
         items={[
-          { label: "Total", value: users.length, href: PATH, current: !group },
-          ...GROUPS.map((key) => ({ label: USER_GROUPS[key], value: members[key].length, href: hrefWith(PATH, { group: key }), current: key === group })),
+          { label: "Total", icon: "users", tone: "new", hint: "Everyone with access", value: users.length, href: PATH, current: !group },
+          ...GROUPS.map((key) => ({ ...USER_GROUPS[key], value: members[key].length, href: hrefWith(PATH, { group: key }), current: key === group })),
         ]}
       />
       <UsersTable

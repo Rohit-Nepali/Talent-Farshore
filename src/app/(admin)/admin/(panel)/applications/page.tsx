@@ -11,7 +11,7 @@ export default function ApplicationsPage({ searchParams }: { searchParams: Promi
   return (
     <>
       <PageHeader title="Applications" description="Specialists who applied through the website." />
-      <Suspense fallback={<TableSkeleton />}><Applications searchParams={searchParams} /></Suspense>
+      <Suspense fallback={<TableSkeleton stats={3} tools="filters" />}><Applications searchParams={searchParams} /></Suspense>
     </>
   );
 }

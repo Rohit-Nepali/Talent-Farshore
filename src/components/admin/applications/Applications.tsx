@@ -23,7 +23,7 @@ export async function Applications({ searchParams }: { searchParams: Promise<Lis
   const searching = Boolean(filters.q || filters.from || filters.to);
   return (
     <>
-      <SubmissionFilter path={PATH} filters={filters} statuses={APPLICATION_STATUSES} counts={totals && { NEW: totals.new, HANDLED: totals.handled }} />
+      <SubmissionFilter icon="applications" totalHint="All applications" path={PATH} filters={filters} statuses={APPLICATION_STATUSES} counts={totals && { NEW: totals.new, HANDLED: totals.handled }} />
       <FilterForm path={PATH} filters={filters} searchLabel="Search reference, name, email or role" placeholder="For example, developer" />
       {searching && items.length === 0
         ? <NoMatches noun="applications" more={nextCursor !== null} />

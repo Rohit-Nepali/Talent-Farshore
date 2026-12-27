@@ -1,8 +1,8 @@
 import { adminGet } from "@/lib/admin/api";
 import { count } from "@/lib/admin/format";
 import type { AdminUser, OverviewCounts } from "@/lib/admin/types";
+import { StatCard } from "../ui/StatCard";
 import { BookingsCard } from "./BookingsCard";
-import { StatCard } from "./StatCard";
 
 /** One large card beside a wide one and two small ones. Cards this admin may not see are left out. */
 export async function OverviewCards({ overview, canReadUsers }: { overview: OverviewCounts; canReadUsers: boolean }) {

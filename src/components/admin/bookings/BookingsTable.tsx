@@ -3,10 +3,12 @@
 import { useState } from "react";
 import { STATUS_LABELS } from "@/content/admin";
 import { TEAM_SIZES } from "@/content/booking";
-import { dateTime, reference, sydneySlot } from "@/lib/admin/format";
+import { reference, sydneySlot } from "@/lib/admin/format";
 import type { Booking, BookingStatus } from "@/lib/admin/types";
+import { DataRow } from "../ui/DataRow";
+import { DataTable } from "../ui/DataTable";
+import { DateCell } from "../ui/DateCell";
 import { EmptyState } from "../ui/EmptyState";
-import { openRow } from "../ui/openRow";
 import { SubmissionBadge } from "../ui/SubmissionBadge";
 import { BookingDialog } from "./BookingDialog";
 
@@ -35,28 +37,23 @@ export function BookingsTable({ bookings, status, canHandle, canCancel }: Bookin
           text={status ? "Choose another status to see the rest." : "Call requests from the website will show here."}
         />
       ) : (
-        <table className="admin-table">
-          <thead>
-            <tr><th>Customer</th><th>Reference</th><th>Company</th><th>Call time (Sydney)</th><th>Received</th><th>Status</th></tr>
-          </thead>
-          <tbody>
-            {bookings.map((booking) => (
-              <tr key={booking.id} className="is-clickable" onClick={openRow}>
-                <td>
-                  <button type="button" className="admin-link" onClick={() => { setNotice(""); setOpenBooking(booking); }}>
-                    {booking.name}
-                  </button>
-                  <small>{booking.email}</small>
-                </td>
-                <td data-label="Reference"><code>{reference(booking.id)}</code></td>
-                <td data-label="Company"><div>{booking.company}<small>{TEAM_SIZES[booking.teamSize]}</small></div></td>
-                <td data-label="Call time (Sydney)">{booking.slotStart ? sydneySlot(booking.slotStart) : "Suggest times by email"}</td>
-                <td data-label="Received">{dateTime(booking.createdAt)}</td>
-                <td data-label="Status"><SubmissionBadge status={booking.status} /></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <DataTable label="Bookings" columns={["Customer", "Reference", "Company", "Call time (Sydney)", "Received", "Status"]}>
+          {bookings.map((booking) => (
+            <DataRow key={booking.id}>
+              <td>
+                <button type="button" className="admin-link" onClick={() => { setNotice(""); setOpenBooking(booking); }}>
+                  {booking.name}
+                </button>
+                <small>{booking.email}</small>
+              </td>
+              <td><code>{reference(booking.id)}</code></td>
+              <td>{booking.company}<small>{TEAM_SIZES[booking.teamSize]}</small></td>
+              <td className="admin-table-slot">{booking.slotStart ? sydneySlot(booking.slotStart) : "Suggest times by email"}</td>
+              <DateCell iso={booking.createdAt} />
+              <td><SubmissionBadge status={booking.status} /></td>
+            </DataRow>
+          ))}
+        </DataTable>
       )}
       {openBooking && (
         <BookingDialog

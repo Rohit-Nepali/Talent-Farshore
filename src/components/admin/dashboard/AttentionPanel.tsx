@@ -6,6 +6,7 @@ import { count, sydneyDay } from "@/lib/admin/format";
 import { hrefWith } from "@/lib/admin/listFilters";
 import { readSince } from "@/lib/admin/lists";
 import type { AuditLog, OverviewCounts } from "@/lib/admin/types";
+import { IconTile } from "../ui/IconTile";
 
 interface AttentionItem { icon: AdminIconName; title: string; text: string; value: string; href: string; urgent?: boolean }
 
@@ -23,7 +24,7 @@ export async function AttentionPanel({ overview, canAudit }: { overview: Overvie
   }
   if (failed && failed.items.length > 0) {
     items.push({
-      icon: "warning",
+      icon: "shieldAlert",
       title: "Failed sign-ins",
       text: "In the last 7 days",
       // There may be more than one view is allowed to read.
@@ -42,7 +43,7 @@ export async function AttentionPanel({ overview, canAudit }: { overview: Overvie
           {items.map(({ icon, title, text, value, href, urgent }) => (
             <li key={title}>
               <Link href={href}>
-                <span className={`admin-chip ${urgent ? "is-failed" : ""}`}><AdminIcon name={icon} /></span>
+                <IconTile icon={icon} tone={urgent ? "failed" : "new"} />
                 <span><strong>{title}</strong><span className="muted">{text}</span></span>
                 <b>{value}</b>
                 <AdminIcon name="chevronRight" />

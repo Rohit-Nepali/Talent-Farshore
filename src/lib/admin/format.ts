@@ -13,6 +13,8 @@ const DATE_TIME = new Intl.DateTimeFormat("en-AU", {
   minute: "2-digit",
 });
 
+const DATE = new Intl.DateTimeFormat("en-AU", { timeZone: OFFICE.timeZone, day: "numeric", month: "short", year: "numeric" });
+const TIME = new Intl.DateTimeFormat("en-AU", { timeZone: OFFICE.timeZone, hour: "numeric", minute: "2-digit" });
 const DAY = new Intl.DateTimeFormat("en-CA", { timeZone: OFFICE.timeZone, year: "numeric", month: "2-digit", day: "2-digit" });
 const SHORT_DAY = new Intl.DateTimeFormat("en-AU", { timeZone: "UTC", day: "numeric", month: "short" });
 const COUNT = new Intl.NumberFormat("en-AU");
@@ -30,6 +32,10 @@ export const reference = (id: string) => id.slice(-8).toUpperCase();
 
 /** Sydney time, wherever the admin is. */
 export const dateTime = (iso: string) => plainSpaces(DATE_TIME.format(new Date(iso)));
+
+/** The two halves of `dateTime`, for showing one above the other. */
+export const dateOnly = (iso: string) => plainSpaces(DATE.format(new Date(iso)));
+export const timeOnly = (iso: string) => plainSpaces(TIME.format(new Date(iso)));
 
 export const sydneySlot = (iso: string) => plainSpaces(slotLabel(Date.parse(iso), OFFICE.timeZone));
 

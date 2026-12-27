@@ -1,13 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { AUDIT_RESULTS } from "@/content/admin";
-import { auditResult } from "@/lib/admin/audit";
-import { dateTime, humanize } from "@/lib/admin/format";
+import { auditResult, auditStyle } from "@/lib/admin/audit";
+import { humanize } from "@/lib/admin/format";
 import type { AuditLog } from "@/lib/admin/types";
+import { Avatar } from "../ui/Avatar";
+import { DataRow } from "../ui/DataRow";
+import { DataTable } from "../ui/DataTable";
+import { DateCell } from "../ui/DateCell";
 import { EmptyState } from "../ui/EmptyState";
-import { openRow } from "../ui/openRow";
-import { StatusBadge } from "../ui/StatusBadge";
+import { IconTile } from "../ui/IconTile";
+import { ResultBadge } from "../ui/ResultBadge";
 import { ActorName } from "./ActorName";
 import { AuditDialog } from "./AuditDialog";
 
@@ -18,25 +21,22 @@ export function AuditTable({ logs }: { logs: AuditLog[] }) {
   }
   return (
     <>
-      <table className="admin-table">
-        <thead>
-          <tr><th>Action</th><th>Actor</th><th>Resource</th><th>Result</th><th>Time (Sydney)</th></tr>
-        </thead>
-        <tbody>
-          {logs.map((log) => {
-            const result = auditResult(log);
-            return (
-              <tr key={log.id} className="is-clickable" onClick={openRow}>
-                <td><button type="button" className="admin-link" onClick={() => setOpenLog(log)}>{humanize(log.action)}</button></td>
-                <td data-label="Actor"><ActorName log={log} /></td>
-                <td data-label="Resource">{humanize(log.targetType)}</td>
-                <td data-label="Result"><StatusBadge tone={result === "failed" ? "failed" : "done"}>{AUDIT_RESULTS[result]}</StatusBadge></td>
-                <td data-label="Time (Sydney)"><time dateTime={log.createdAt}>{dateTime(log.createdAt)}</time></td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+      <DataTable label="Audit logs" columns={["Action", "Actor", "Resource", "Result", "Time (Sydney)"]}>
+        {logs.map((log) => (
+          <DataRow key={log.id}>
+            <td>
+              <div className="admin-person">
+                <IconTile {...auditStyle(log)} />
+                <button type="button" className="admin-link" onClick={() => setOpenLog(log)}>{humanize(log.action)}</button>
+              </div>
+            </td>
+            <td><div className="admin-person"><Avatar email={log.actorEmail} /><ActorName log={log} /></div></td>
+            <td className="muted">{humanize(log.targetType)}</td>
+            <td><ResultBadge result={auditResult(log)} /></td>
+            <DateCell iso={log.createdAt} />
+          </DataRow>
+        ))}
+      </DataTable>
       {openLog && <AuditDialog log={openLog} onClose={() => setOpenLog(null)} />}
     </>
   );

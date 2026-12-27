@@ -11,7 +11,7 @@ export default function BookingsPage({ searchParams }: { searchParams: Promise<L
   return (
     <>
       <PageHeader title="Bookings" description="Free call requests from the website. Open one to see the details or act on it." />
-      <Suspense fallback={<TableSkeleton />}><Bookings searchParams={searchParams} /></Suspense>
+      <Suspense fallback={<TableSkeleton stats={4} tools="filters" />}><Bookings searchParams={searchParams} /></Suspense>
     </>
   );
 }

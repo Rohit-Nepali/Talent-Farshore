@@ -1,4 +1,5 @@
 import { AdminIcon } from "@/components/icons/AdminIcon";
+import { Avatar } from "../ui/Avatar";
 import { HeaderMenu } from "./HeaderMenu";
 import { LogoutButton } from "./LogoutButton";
 
@@ -7,7 +8,7 @@ export function ProfileMenu({ email, roles }: { email: string; roles: string }) 
     <HeaderMenu
       button={
         <>
-          <span className="admin-avatar" aria-hidden="true">{email.charAt(0).toUpperCase()}</span>
+          <Avatar email={email} />
           <span className="admin-sr">Account: </span>
           <span className="admin-profile-email">{email}</span>
           <AdminIcon name="chevronDown" />

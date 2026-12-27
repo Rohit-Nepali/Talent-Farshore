@@ -1,5 +1,6 @@
-type Tone = "new" | "done" | "off" | "system" | "failed";
+import { AdminIcon, type AdminIconName } from "@/components/icons/AdminIcon";
+import type { Tone } from "./IconTile";
 
-export function StatusBadge({ tone, children }: { tone: Tone; children: string }) {
-  return <span className={`admin-badge is-${tone}`}>{children}</span>;
+export function StatusBadge({ tone, icon, children }: { tone: Tone; icon?: AdminIconName; children: string }) {
+  return <span className={`admin-badge is-${tone}`}>{icon && <AdminIcon name={icon} />}{children}</span>;
 }

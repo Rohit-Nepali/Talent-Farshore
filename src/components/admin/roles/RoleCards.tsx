@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { count, humanize } from "@/lib/admin/format";
+import { AdminIcon } from "@/components/icons/AdminIcon";
 import type { AdminUser, Role } from "@/lib/admin/types";
 import { Button } from "../ui/Button";
-import { StatusBadge } from "../ui/StatusBadge";
+import { RoleCard } from "./RoleCard";
 import { RoleDialog } from "./RoleDialog";
 
 interface RoleCardsProps {
@@ -13,12 +13,6 @@ interface RoleCardsProps {
   users: AdminUser[] | null;
   canManage: boolean;
 }
-
-/** "Bookings (3), Users (1)" */
-const summary = (keys: string[]) => {
-  const modules = keys.map((key) => key.split(".")[0]);
-  return [...new Set(modules)].map((module) => `${humanize(module)} (${modules.filter((item) => item === module).length})`).join(", ") || "None";
-};
 
 export function RoleCards({ roles, users, canManage }: RoleCardsProps) {
   const [open, setOpen] = useState<Role | "new" | null>(null);
@@ -37,31 +31,13 @@ export function RoleCards({ roles, users, canManage }: RoleCardsProps) {
   return (
     <>
       <div className="admin-toolbar">
-        <p className="muted">Built-in roles can be assigned but not changed.</p>
+        <p className="admin-hint muted"><AdminIcon name="info" />Built-in roles can be assigned but not changed.</p>
         {canManage && <Button icon="plus" label="Create role" onClick={() => show("new")} />}
       </div>
       <p className="admin-notice" role="status">{notice}</p>
       <ul className="admin-roles">
         {roles.map((role) => (
-          <li key={role.id} className="admin-panel">
-            <div className="admin-panel-head">
-              <h2>{role.name}</h2>
-              <StatusBadge tone={role.isSystem ? "system" : "done"}>{role.isSystem ? "Built-in" : "Custom"}</StatusBadge>
-            </div>
-            <p className="muted">{role.description || "No description"}</p>
-            <dl>
-              <div><dt>Assigned users</dt><dd>{count(role.userCount)}</dd></div>
-              <div><dt>Permissions</dt><dd>{role.permissionKeys.length} of {catalog.length}</dd></div>
-            </dl>
-            <p className="admin-roles-summary">{summary(role.permissionKeys)}</p>
-            <Button
-              variant="secondary"
-              icon={canEdit(role) ? "pencil" : "eye"}
-              label={canEdit(role) ? "Edit role" : "View role"}
-              aria-label={`${canEdit(role) ? "Edit role" : "View role"}: ${role.name}`}
-              onClick={() => show(role)}
-            />
-          </li>
+          <RoleCard key={role.id} role={role} total={catalog.length} editable={canEdit(role)} onOpen={() => show(role)} />
         ))}
       </ul>
       {open && (

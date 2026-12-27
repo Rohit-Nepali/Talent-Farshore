@@ -23,7 +23,7 @@ export async function Bookings({ searchParams }: { searchParams: Promise<ListPar
   const searching = Boolean(filters.q || filters.from || filters.to);
   return (
     <>
-      <SubmissionFilter path={PATH} filters={filters} statuses={BOOKING_STATUSES} counts={totals && { NEW: totals.new, HANDLED: totals.handled, CANCELLED: totals.cancelled }} />
+      <SubmissionFilter icon="bookings" totalHint="All call requests" path={PATH} filters={filters} statuses={BOOKING_STATUSES} counts={totals && { NEW: totals.new, HANDLED: totals.handled, CANCELLED: totals.cancelled }} />
       <FilterForm path={PATH} filters={filters} searchLabel="Search reference, name, email, company or need" placeholder="For example, Acme" />
       {searching && items.length === 0
         ? <NoMatches noun="bookings" more={nextCursor !== null} />

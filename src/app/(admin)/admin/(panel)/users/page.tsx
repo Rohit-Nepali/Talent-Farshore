@@ -11,7 +11,7 @@ export default function UsersPage({ searchParams }: { searchParams: Promise<List
   return (
     <>
       <PageHeader title="Users" description="People who can sign in to this panel, and the roles they hold." />
-      <Suspense fallback={<TableSkeleton />}><Users searchParams={searchParams} /></Suspense>
+      <Suspense fallback={<TableSkeleton stats={4} tools="toolbar" />}><Users searchParams={searchParams} /></Suspense>
     </>
   );
 }

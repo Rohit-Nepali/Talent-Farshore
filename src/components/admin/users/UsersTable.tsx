@@ -2,14 +2,18 @@
 
 import { useState } from "react";
 import { useTableSearch } from "@/hooks/useTableSearch";
-import { dateTime, matches } from "@/lib/admin/format";
+import { matches } from "@/lib/admin/format";
 import type { AdminUser, AuditLog, Role } from "@/lib/admin/types";
+import { Avatar } from "../ui/Avatar";
 import { Button } from "../ui/Button";
+import { DataRow } from "../ui/DataRow";
+import { DataTable } from "../ui/DataTable";
+import { DateCell } from "../ui/DateCell";
 import { EmptyState } from "../ui/EmptyState";
 import { NoResults } from "../ui/NoResults";
-import { openRow } from "../ui/openRow";
 import { StatusBadge } from "../ui/StatusBadge";
 import { TableSearch } from "../ui/TableSearch";
+import { AccountBadge } from "./AccountBadge";
 import { CreateUserDialog } from "./CreateUserDialog";
 import { UserDialog } from "./UserDialog";
 
@@ -59,36 +63,29 @@ export function UsersTable({ users, roles, logs, currentUserId, canCreate, canUp
       ) : shown.length === 0 ? (
         <NoResults noun="users" query={query} onClear={clear} />
       ) : (
-        <table className="admin-table">
-          <thead>
-            <tr><th>User</th><th>Roles</th><th>Added</th><th>Status</th></tr>
-          </thead>
-          <tbody>
-            {shown.map((user) => (
-              <tr key={user.id} className="is-clickable" onClick={openRow}>
-                <td>
-                  <div className="admin-person">
-                    <span className="admin-avatar" aria-hidden="true">{user.email.charAt(0).toUpperCase()}</span>
-                    <span>
-                      <button type="button" className="admin-link" onClick={() => open(user)}>{user.email}</button>
-                      {user.id === currentUserId && <span className="muted"> (you)</span>}
-                    </span>
-                  </div>
-                </td>
-                <td data-label="Roles">
-                  <div className="admin-tags">
-                    {user.roles.map((role) => <StatusBadge key={role.key} tone="system">{role.name}</StatusBadge>)}
-                    {user.roles.length === 0 && "None"}
-                  </div>
-                </td>
-                <td data-label="Added">{dateTime(user.createdAt)}</td>
-                <td data-label="Status">
-                  <StatusBadge tone={user.disabledAt ? "off" : "done"}>{user.disabledAt ? "Disabled" : "Active"}</StatusBadge>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <DataTable label="Users" columns={["User", "Roles", "Added", "Status"]}>
+          {shown.map((user) => (
+            <DataRow key={user.id}>
+              <td>
+                <div className="admin-person">
+                  <Avatar email={user.email} />
+                  <span>
+                    <button type="button" className="admin-link" onClick={() => open(user)}>{user.email}</button>
+                    {user.id === currentUserId && <span className="muted"> (you)</span>}
+                  </span>
+                </div>
+              </td>
+              <td>
+                <div className="admin-tags">
+                  {user.roles.map((role) => <StatusBadge key={role.key} tone="system">{role.name}</StatusBadge>)}
+                  {user.roles.length === 0 && "None"}
+                </div>
+              </td>
+              <DateCell iso={user.createdAt} />
+              <td><AccountBadge disabled={user.disabledAt !== null} /></td>
+            </DataRow>
+          ))}
+        </DataTable>
       )}
       {opened === "new" && roles && <CreateUserDialog roles={roles} onDone={finish} onClose={close} />}
       {opened && opened !== "new" && (

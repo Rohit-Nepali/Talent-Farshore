@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import { STATUS_LABELS } from "@/content/admin";
-import { dateTime, reference } from "@/lib/admin/format";
+import { reference } from "@/lib/admin/format";
 import type { Application, ApplicationStatus } from "@/lib/admin/types";
+import { DataRow } from "../ui/DataRow";
+import { DataTable } from "../ui/DataTable";
+import { DateCell } from "../ui/DateCell";
 import { EmptyState } from "../ui/EmptyState";
-import { openRow } from "../ui/openRow";
 import { SubmissionBadge } from "../ui/SubmissionBadge";
 import { ApplicationDialog } from "./ApplicationDialog";
 
@@ -33,27 +35,22 @@ export function ApplicationsTable({ applications, status, canHandle }: Applicati
           text={status ? "Choose another status to see the rest." : "Specialist applications from the website will show here."}
         />
       ) : (
-        <table className="admin-table">
-          <thead>
-            <tr><th>Applicant</th><th>Reference</th><th>Role</th><th>Received</th><th>Status</th></tr>
-          </thead>
-          <tbody>
-            {applications.map((application) => (
-              <tr key={application.id} className="is-clickable" onClick={openRow}>
-                <td>
-                  <button type="button" className="admin-link" onClick={() => { setNotice(""); setOpenApplication(application); }}>
-                    {application.name}
-                  </button>
-                  <small>{application.email}</small>
-                </td>
-                <td data-label="Reference"><code>{reference(application.id)}</code></td>
-                <td data-label="Role">{application.role}</td>
-                <td data-label="Received">{dateTime(application.createdAt)}</td>
-                <td data-label="Status"><SubmissionBadge status={application.status} /></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <DataTable label="Applications" columns={["Applicant", "Reference", "Role", "Received", "Status"]}>
+          {applications.map((application) => (
+            <DataRow key={application.id}>
+              <td>
+                <button type="button" className="admin-link" onClick={() => { setNotice(""); setOpenApplication(application); }}>
+                  {application.name}
+                </button>
+                <small>{application.email}</small>
+              </td>
+              <td><code>{reference(application.id)}</code></td>
+              <td>{application.role}</td>
+              <DateCell iso={application.createdAt} />
+              <td><SubmissionBadge status={application.status} /></td>
+            </DataRow>
+          ))}
+        </DataTable>
       )}
       {openApplication && (
         <ApplicationDialog

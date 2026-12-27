@@ -10,7 +10,7 @@ import { ActivityList } from "../ui/ActivityList";
 import { AdminDialog } from "../ui/AdminDialog";
 import { Button } from "../ui/Button";
 import { ConfirmAction } from "../ui/ConfirmAction";
-import { StatusBadge } from "../ui/StatusBadge";
+import { AccountBadge } from "./AccountBadge";
 import { PasswordField } from "./PasswordField";
 import { RolePicker } from "./RolePicker";
 
@@ -45,7 +45,7 @@ export function UserDialog({ user, roles, logs, isSelf, canUpdate, onDone, onClo
   return (
     <AdminDialog title={user.email} onClose={onClose}>
       <dl className="admin-details">
-        <div><dt>Status</dt><dd><StatusBadge tone={user.disabledAt ? "off" : "done"}>{user.disabledAt ? "Disabled" : "Active"}</StatusBadge></dd></div>
+        <div><dt>Status</dt><dd><AccountBadge disabled={user.disabledAt !== null} /></dd></div>
         <div><dt>Roles</dt><dd>{user.roles.map((role) => role.name).join(", ") || "None"}</dd></div>
         <div><dt>Added</dt><dd>{dateTime(user.createdAt)}</dd></div>
         {user.disabledAt && <div><dt>Disabled</dt><dd>{dateTime(user.disabledAt)}</dd></div>}

@@ -11,7 +11,7 @@ export default function AuditLogsPage({ searchParams }: { searchParams: Promise<
   return (
     <>
       <PageHeader title="Audit logs" description="Sign-ins and every change made in this panel, newest first." />
-      <Suspense fallback={<TableSkeleton />}><AuditLogs searchParams={searchParams} /></Suspense>
+      <Suspense fallback={<TableSkeleton tools="audit-filters" />}><AuditLogs searchParams={searchParams} /></Suspense>
     </>
   );
 }

@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { AdminIcon } from "@/components/icons/AdminIcon";
 import { STATUS_LABELS } from "@/content/admin";
 import { count } from "@/lib/admin/format";
 import type { OverviewCounts } from "@/lib/admin/types";
+import { IconTile } from "../ui/IconTile";
 
 /** The total, and how it splits by status. */
 export function BookingsCard({ counts }: { counts: NonNullable<OverviewCounts["bookings"]> }) {
@@ -15,7 +15,7 @@ export function BookingsCard({ counts }: { counts: NonNullable<OverviewCounts["b
   return (
     <div className="admin-panel admin-bookings-card">
       <Link href="/admin/bookings" className="admin-stat">
-        <span className="admin-stat-label"><span className="admin-chip"><AdminIcon name="bookings" /></span>Total bookings</span>
+        <span className="admin-stat-label"><IconTile icon="bookings" />Total bookings</span>
         <strong>{count(total)}</strong>
       </Link>
       {total > 0 && (

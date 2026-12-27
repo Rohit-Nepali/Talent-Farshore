@@ -42,6 +42,7 @@ export function RoleDialog({ role, catalog, assigned, editable, onDone, onClose 
     return (
       <AdminDialog title={role?.name ?? "Role"} onClose={onClose}>
         <p className="muted">{role?.isSystem ? "This is a built-in role, so it can’t be changed." : "You can view this role but not change it."}</p>
+        {role?.description && <p className="admin-role-full">{role.description}</p>}
         <PermissionMatrix catalog={catalog} selected={permissionKeys} />
         {assigned && <AssignedUsers emails={assigned} />}
       </AdminDialog>
