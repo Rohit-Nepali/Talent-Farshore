@@ -1220,6 +1220,24 @@ html:has(.admin-dialog[open]) {
 .admin-picture .admin-btn {
   width: 100%;
 }
+.admin-picture-frame {
+  position: relative;
+  width: 128px;
+}
+/* Its middle sits on the edge of the circle. */
+.admin-picture .admin-picture-edit {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  box-shadow: 0 1px 4px #0c192b33;
+}
+.admin-picture-edit svg {
+  width: 18px;
+  height: 18px;
+}
 .admin-identity {
   min-width: 0;
   overflow-wrap: anywhere;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import { AdminIcon } from "@/components/icons/AdminIcon";
 import { useAdminAction } from "@/hooks/useAdminAction";
 import { avatarUrl } from "@/lib/admin/format";
 import { PICTURE_TYPES, squarePicture } from "@/lib/admin/picture";
@@ -38,7 +39,6 @@ export function PictureForm({ user, children }: PictureFormProps) {
       setPreview(await squarePicture(file));
       setNotice("This is a preview. Save it to use it.");
     } catch (cause) {
-      setPreview(null);
       setFileError(cause instanceof Error ? cause.message : String(cause));
     }
     setPreparing(false);
@@ -47,6 +47,7 @@ export function PictureForm({ user, children }: PictureFormProps) {
   };
   const finish = (message: string) => {
     setPreview(null);
+    setFileError("");
     setNotice(message);
   };
   const cancel = () => {
@@ -55,6 +56,7 @@ export function PictureForm({ user, children }: PictureFormProps) {
   };
   const save = (picture: string) => {
     setNotice("");
+    setFileError("");
     run(() => adminRequest("PUT", "/profile/avatar", { image: picture.slice(picture.indexOf(",") + 1) }), () => finish("Your picture is saved."));
   };
   const remove = () => {
@@ -64,36 +66,42 @@ export function PictureForm({ user, children }: PictureFormProps) {
   const message = fileError || error;
   return (
     <section className="admin-panel admin-picture" aria-label="Your picture">
-      <Avatar large name={user.name ?? user.email} src={preview ?? saved} />
+      <div className="admin-picture-frame">
+        <Avatar large name={user.name ?? user.email} src={preview ?? saved} />
+        <button
+          type="button"
+          className="admin-btn admin-btn--secondary admin-picture-edit"
+          aria-label="Change profile picture"
+          title="Change profile picture"
+          aria-busy={preparing || undefined}
+          disabled={pending || preparing}
+          onClick={() => inputRef.current?.click()}
+        >
+          {preparing ? <span className="admin-btn-spinner" /> : <AdminIcon name="pencil" />}
+        </button>
+      </div>
       {children}
       <input ref={inputRef} type="file" accept={PICTURE_TYPES.join()} aria-label="Picture file" hidden onChange={choose} />
-      <div className="admin-actions">
-        {preview ? (
-          <>
-            <Button icon="check" label="Save picture" loading={pending} onClick={() => save(preview)} />
-            <Button variant="secondary" icon="close" label="Cancel" disabled={pending} onClick={cancel} />
-          </>
-        ) : (
-          <>
-            <Button variant="secondary" icon="pencil" label={saved ? "Change picture" : "Choose picture"} loading={preparing} disabled={pending} onClick={() => inputRef.current?.click()} />
-            {saved && (
-              <ConfirmAction
-                label="Remove picture"
-                quiet
-                labelIcon="trash"
-                confirmLabel="Yes, remove picture"
-                confirmIcon="trash"
-                keepLabel="Keep picture"
-                keepIcon="arrowLeft"
-                pending={pending || preparing}
-                onConfirm={remove}
-              >
-                Other admins will see your initial instead.
-              </ConfirmAction>
-            )}
-          </>
-        )}
-      </div>
+      {preview ? (
+        <div className="admin-actions">
+          <Button icon="check" label="Save picture" loading={pending} disabled={preparing} onClick={() => save(preview)} />
+          <Button variant="secondary" icon="close" label="Cancel" disabled={pending || preparing} onClick={cancel} />
+        </div>
+      ) : saved && (
+        <ConfirmAction
+          label="Remove picture"
+          quiet
+          labelIcon="trash"
+          confirmLabel="Yes, remove picture"
+          confirmIcon="trash"
+          keepLabel="Keep picture"
+          keepIcon="arrowLeft"
+          pending={pending || preparing}
+          onConfirm={remove}
+        >
+          Other admins will see your initial instead.
+        </ConfirmAction>
+      )}
       {message && <p className="admin-error" role="alert">{message}</p>}
       <div>
         <p className="admin-notice" role="status">{notice}</p>
