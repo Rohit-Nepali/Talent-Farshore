@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { axisTicks, countByRun, shiftDay } from "./days.ts";
 import { pagePositions } from "./paging.ts";
+import { adminRead } from "./request.ts";
 import { walk } from "./walk.ts";
 
 /** A pretend API over rows 1…total, newest (1) first, `size` to a page. */
@@ -64,4 +65,25 @@ test("paging: previous retraces next, for as far as the address remembers", () =
   while (pagePositions(position, null).previous) position = pagePositions(position, null).previous;
   assert.deepEqual(position, { cursor: "c10", trail: undefined, page: "10" });
   assert.equal(pagePositions(position, null).first.cursor, undefined);
+});
+
+test("adminRead: returns the data, or throws a message to show", async (t) => {
+  const { signal } = new AbortController();
+  const answer = (status, body) => t.mock.method(globalThis, "fetch", async () => new Response(body, { status }));
+  const visited = [];
+  globalThis.window = { location: { assign: (path) => visited.push(path) } };
+  t.after(() => delete globalThis.window);
+
+  answer(200, '{"items":[1]}');
+  assert.deepEqual(await adminRead("/users", signal), { items: [1] });
+  answer(403, '{"detail":"Missing permission"}');
+  await assert.rejects(adminRead("/users", signal), { message: "Missing permission" });
+  answer(429, "");
+  await assert.rejects(adminRead("/users", signal), /Wait a minute/);
+  answer(200, "not json");
+  await assert.rejects(adminRead("/users", signal), /couldn’t reach/);
+  assert.deepEqual(visited, []);
+  answer(401, "");
+  await assert.rejects(adminRead("/users", signal), /session has ended/);
+  assert.deepEqual(visited, ["/admin/login?expired=1"]);
 });

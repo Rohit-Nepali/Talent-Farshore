@@ -26,9 +26,10 @@ interface UsersTableProps {
   currentUserId: string;
   canCreate: boolean;
   canUpdate: boolean;
+  reload: () => Promise<void>;
 }
 
-export function UsersTable({ users, roles, logs, currentUserId, canCreate, canUpdate }: UsersTableProps) {
+export function UsersTable({ users, roles, logs, currentUserId, canCreate, canUpdate, reload }: UsersTableProps) {
   const { query, setQuery, inputRef, clear } = useTableSearch();
   const [opened, setOpened] = useState<AdminUser | "new" | null>(null);
   const [notice, setNotice] = useState("");
@@ -87,9 +88,9 @@ export function UsersTable({ users, roles, logs, currentUserId, canCreate, canUp
           ))}
         </DataTable>
       )}
-      {opened === "new" && roles && <CreateUserDialog roles={roles} onDone={finish} onClose={close} />}
+      {opened === "new" && roles && <CreateUserDialog roles={roles} reload={reload} onDone={finish} onClose={close} />}
       {opened && opened !== "new" && (
-        <UserDialog user={opened} roles={roles} logs={logs} isSelf={opened.id === currentUserId} canUpdate={canUpdate} onDone={finish} onClose={close} />
+        <UserDialog user={opened} roles={roles} logs={logs} isSelf={opened.id === currentUserId} canUpdate={canUpdate} reload={reload} onDone={finish} onClose={close} />
       )}
     </>
   );

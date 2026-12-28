@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import type { AdminSession, OverviewCounts, PermissionKey } from "./types";
 
-/** Server-side reads. Changes go through request.ts in the browser, which the API's Origin and CSRF checks need. */
+/** Server-side reads: the session, and sections not yet reading in the browser. Everything else goes through request.ts. */
 const API_ORIGIN = process.env.API_ORIGIN ?? "http://localhost:8000";
 const SESSION_COOKIE = "fs_admin_session";
 const TIMEOUT_MS = 10_000;

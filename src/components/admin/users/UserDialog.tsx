@@ -26,12 +26,13 @@ interface UserDialogProps {
   logs: AuditLog[] | null;
   isSelf: boolean;
   canUpdate: boolean;
+  reload: () => Promise<void>;
   onDone: (message: string) => void;
   onClose: () => void;
 }
 
-export function UserDialog({ user, roles, logs, isSelf, canUpdate, onDone, onClose }: UserDialogProps) {
-  const { pending, error, run } = useAdminAction();
+export function UserDialog({ user, roles, logs, isSelf, canUpdate, reload, onDone, onClose }: UserDialogProps) {
+  const { pending, error, run } = useAdminAction(reload);
   const currentKeys = user.roles.map((role) => role.key);
   const [roleKeys, setRoleKeys] = useState(currentKeys);
   const [password, setPassword] = useState("");

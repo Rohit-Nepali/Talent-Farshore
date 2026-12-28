@@ -1,16 +1,28 @@
 "use client";
 
+import { useTransition } from "react";
 import { AdminIcon } from "@/components/icons/AdminIcon";
 import { Button } from "./Button";
 
-/** Production hides server error messages, so this covers the likely causes. */
-export function AdminError({ retry }: { retry: () => void }) {
+interface AdminErrorProps {
+  retry: () => void | Promise<void>;
+  title?: string;
+  /** Production hides server error messages, so the default covers the likely causes. */
+  message?: string;
+}
+
+export function AdminError({
+  retry,
+  title = "This page couldn’t load",
+  message = "The admin service may be offline or busy. Wait a moment, then try again.",
+}: AdminErrorProps) {
+  const [pending, startTransition] = useTransition();
   return (
     <div className="admin-empty" role="alert">
       <span className="admin-empty-icon"><AdminIcon name="warning" /></span>
-      <h2>This page couldn’t load</h2>
-      <p className="muted">The admin service may be offline or busy. Wait a moment, then try again.</p>
-      <Button icon="reset" label="Try again" onClick={() => retry()} />
+      <h2>{title}</h2>
+      <p className="muted">{message}</p>
+      <Button icon="reset" label="Try again" loading={pending} onClick={() => startTransition(async () => { await retry(); })} />
     </div>
   );
 }

@@ -4,6 +4,7 @@ type Method = "POST" | "PATCH" | "DELETE";
 
 const CSRF_COOKIE = "fs_admin_csrf";
 const LOGIN_PATH = "/auth/login";
+const READ_TIMEOUT_MS = 10_000;
 const UNREACHABLE = "We couldn’t reach the admin service. Check your connection and try again.";
 
 /** Leaves with a full page load, so nothing from the previous session stays in memory. */
@@ -17,19 +18,15 @@ function csrfToken(): string {
   return entry ? decodeURIComponent(entry.slice(CSRF_COOKIE.length + 1)) : "";
 }
 
-/** Sends a change to the admin API and turns its problem+json errors into a message. */
-export async function adminRequest(method: Method, path: string, body?: unknown): Promise<AdminResult> {
+/** Calls the admin API and turns its problem+json errors into a message. */
+async function call(path: string, init: RequestInit): Promise<{ ok: true; response: Response } | { ok: false; message: string }> {
   let response: Response;
   try {
-    response = await fetch(`/api/v1/admin${path}`, {
-      method,
-      headers: { "content-type": "application/json", "x-csrf-token": csrfToken() },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
+    response = await fetch(`/api/v1/admin${path}`, init);
   } catch {
     return { ok: false, message: UNREACHABLE };
   }
-  if (response.ok) return { ok: true };
+  if (response.ok) return { ok: true, response };
 
   if (response.status === 401 && path !== LOGIN_PATH) {
     leaveTo("/admin/login?expired=1");
@@ -39,4 +36,25 @@ export async function adminRequest(method: Method, path: string, body?: unknown)
   if (response.status >= 500) return { ok: false, message: UNREACHABLE };
   const problem = (await response.json().catch(() => null)) as { detail?: string } | null;
   return { ok: false, message: problem?.detail ?? "That didn’t work. Try again." };
+}
+
+/** Sends a change. */
+export async function adminRequest(method: Method, path: string, body?: unknown): Promise<AdminResult> {
+  const result = await call(path, {
+    method,
+    headers: { "content-type": "application/json", "x-csrf-token": csrfToken() },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  return result.ok ? { ok: true } : result;
+}
+
+/** Reads data. Throws an Error whose message can be shown. */
+export async function adminRead<T>(path: string, signal: AbortSignal): Promise<T> {
+  const result = await call(path, { cache: "no-store", signal: AbortSignal.any([signal, AbortSignal.timeout(READ_TIMEOUT_MS)]) });
+  if (!result.ok) throw new Error(result.message);
+  try {
+    return (await result.response.json()) as T;
+  } catch {
+    throw new Error(UNREACHABLE);
+  }
 }

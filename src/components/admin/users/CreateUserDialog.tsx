@@ -11,10 +11,10 @@ import { Button } from "../ui/Button";
 import { PasswordField } from "./PasswordField";
 import { RolePicker } from "./RolePicker";
 
-interface CreateUserDialogProps { roles: Role[]; onDone: (message: string) => void; onClose: () => void }
+interface CreateUserDialogProps { roles: Role[]; reload: () => Promise<void>; onDone: (message: string) => void; onClose: () => void }
 
-export function CreateUserDialog({ roles, onDone, onClose }: CreateUserDialogProps) {
-  const { pending, error, run } = useAdminAction();
+export function CreateUserDialog({ roles, reload, onDone, onClose }: CreateUserDialogProps) {
+  const { pending, error, run } = useAdminAction(reload);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [roleKeys, setRoleKeys] = useState<string[]>([]);
