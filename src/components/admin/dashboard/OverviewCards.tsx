@@ -1,13 +1,11 @@
-import { adminGet } from "@/lib/admin/api";
 import { count } from "@/lib/admin/format";
 import type { AdminUser, OverviewCounts } from "@/lib/admin/types";
 import { StatCard } from "../ui/StatCard";
 import { BookingsCard } from "./BookingsCard";
 
 /** One large card beside a wide one and two small ones. Cards this admin may not see are left out. */
-export async function OverviewCards({ overview, canReadUsers }: { overview: OverviewCounts; canReadUsers: boolean }) {
+export function OverviewCards({ overview, users }: { overview: OverviewCounts; users: AdminUser[] | null }) {
   const { bookings, applications } = overview;
-  const users = canReadUsers ? (await adminGet<{ items: AdminUser[] }>("/users")).items : null;
   const disabled = users?.filter((user) => user.disabledAt).length ?? 0;
   if (!bookings && !applications && !users) return null;
   return (

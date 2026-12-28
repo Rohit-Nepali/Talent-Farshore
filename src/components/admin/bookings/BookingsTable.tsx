@@ -18,9 +18,10 @@ interface BookingsTableProps {
   status: BookingStatus | undefined;
   canHandle: boolean;
   canCancel: boolean;
+  reload: () => Promise<void>;
 }
 
-export function BookingsTable({ bookings, status, canHandle, canCancel }: BookingsTableProps) {
+export function BookingsTable({ bookings, status, canHandle, canCancel, reload }: BookingsTableProps) {
   const [openBooking, setOpenBooking] = useState<Booking | null>(null);
   const [notice, setNotice] = useState("");
   const finish = (message: string) => {
@@ -61,6 +62,7 @@ export function BookingsTable({ bookings, status, canHandle, canCancel }: Bookin
           booking={bookings.find(({ id }) => id === openBooking.id) ?? openBooking}
           canHandle={canHandle}
           canCancel={canCancel}
+          reload={reload}
           onDone={finish}
           onClose={() => setOpenBooking(null)}
         />

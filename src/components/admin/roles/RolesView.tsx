@@ -5,7 +5,7 @@ import { ROLE_STYLES } from "@/content/admin";
 import { useAdminData } from "@/hooks/useAdminData";
 import { adminRead } from "@/lib/admin/request";
 import type { AdminUser, Role } from "@/lib/admin/types";
-import { AdminError } from "../ui/AdminError";
+import { AdminData } from "../ui/AdminData";
 import { RoleCards } from "./RoleCards";
 import { RolesSkeleton } from "./RolesSkeleton";
 
@@ -21,15 +21,17 @@ export function RolesView({ canReadUsers, canManage }: { canReadUsers: boolean; 
       ]),
     [canReadUsers],
   );
-  const { data, error, reload } = useAdminData(load);
-  if (!data) return error ? <AdminError message={error} retry={reload} /> : <RolesSkeleton />;
-
-  const [{ items }, users] = data;
-  const sorted = [...items].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+  const state = useAdminData(load);
   return (
-    <>
-      {error && <AdminError title="This list may be out of date" message={error} retry={reload} />}
-      <RoleCards roles={sorted} users={users && users.items} canManage={canManage} reload={reload} />
-    </>
+    <AdminData state={state} skeleton={<RolesSkeleton />}>
+      {([{ items }, users]) => (
+        <RoleCards
+          roles={[...items].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name))}
+          users={users && users.items}
+          canManage={canManage}
+          reload={state.reload}
+        />
+      )}
+    </AdminData>
   );
 }

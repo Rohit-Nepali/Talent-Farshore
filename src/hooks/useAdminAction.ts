@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import type { AdminResult } from "@/lib/admin/request";
 
 /** Runs one change at a time, then reloads the data. Pending lasts until the new data shows. */
-export function useAdminAction(reload?: () => Promise<void>) {
+export function useAdminAction(reload: () => Promise<void>) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -14,9 +14,10 @@ export function useAdminAction(reload?: () => Promise<void>) {
     setError(null);
     startTransition(async () => {
       const result = await request();
-      // After a failure too: the record may have been changed by someone else.
+      // The header's counts come from the server.
       router.refresh();
-      await reload?.();
+      // After a failure too: the record may have been changed by someone else.
+      await reload();
       if (result.ok) onSuccess();
       else setError(result.message);
     });

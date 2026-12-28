@@ -642,7 +642,7 @@
 .admin-notice:not(:empty) {
   margin: 12px 0;
 }
-.admin-filters + :is(.admin-empty, .admin-table) {
+.admin-filters + :is(.admin-empty, .admin-table, .admin-skeleton) {
   margin-top: 16px;
 }
 

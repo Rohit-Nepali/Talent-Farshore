@@ -12,12 +12,13 @@ import { SubmissionBadge } from "../ui/SubmissionBadge";
 interface ApplicationDialogProps {
   application: Application;
   canHandle: boolean;
+  reload: () => Promise<void>;
   onDone: (message: string) => void;
   onClose: () => void;
 }
 
-export function ApplicationDialog({ application, canHandle, onDone, onClose }: ApplicationDialogProps) {
-  const { pending, error, run } = useAdminAction();
+export function ApplicationDialog({ application, canHandle, reload, onDone, onClose }: ApplicationDialogProps) {
+  const { pending, error, run } = useAdminAction(reload);
   const { id, name, status } = application;
   const markHandled = () =>
     run(

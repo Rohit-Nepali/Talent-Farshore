@@ -8,7 +8,7 @@ import { sydneyDay } from "@/lib/admin/format";
 import { hrefWith } from "@/lib/admin/listFilters";
 import { adminRead } from "@/lib/admin/request";
 import type { AdminUser, AuditLog, CursorPage, Role } from "@/lib/admin/types";
-import { AdminError } from "../ui/AdminError";
+import { AdminData } from "../ui/AdminData";
 import { StatFilter } from "../ui/StatFilter";
 import { TableSkeleton } from "../ui/TableSkeleton";
 import { UsersTable } from "./UsersTable";
@@ -35,35 +35,37 @@ export function UsersView({ group, currentUserId, canReadRoles, canReadLogs, can
       ]),
     [canReadRoles, canReadLogs],
   );
-  const { data, error, reload } = useAdminData(load);
-  if (!data) return error ? <AdminError message={error} retry={reload} /> : <TableSkeleton stats={4} tools="toolbar" />;
-
-  const [{ items: users }, roles, logs] = data;
-  const recentStart = shiftDay(sydneyDay(new Date()), -29);
-  const members: Record<UserGroup, AdminUser[]> = {
-    active: users.filter((user) => !user.disabledAt),
-    disabled: users.filter((user) => user.disabledAt),
-    recent: users.filter((user) => sydneyDay(user.createdAt) >= recentStart),
-  };
+  const state = useAdminData(load);
   return (
-    <>
-      {error && <AdminError title="This list may be out of date" message={error} retry={reload} />}
-      <StatFilter
-        label="Filter users"
-        items={[
-          { label: "Total", icon: "users", tone: "new", hint: "Everyone with access", value: users.length, href: PATH, current: !group },
-          ...GROUPS.map((key) => ({ ...USER_GROUPS[key], value: members[key].length, href: hrefWith(PATH, { group: key }), current: key === group })),
-        ]}
-      />
-      <UsersTable
-        users={group ? members[group] : users}
-        roles={roles && roles.items}
-        logs={logs && logs.items}
-        currentUserId={currentUserId}
-        canCreate={canCreate}
-        canUpdate={canUpdate}
-        reload={reload}
-      />
-    </>
+    <AdminData state={state} skeleton={<TableSkeleton stats={4} tools="toolbar" />}>
+      {([{ items: users }, roles, logs]) => {
+        const recentStart = shiftDay(sydneyDay(new Date()), -29);
+        const members: Record<UserGroup, AdminUser[]> = {
+          active: users.filter((user) => !user.disabledAt),
+          disabled: users.filter((user) => user.disabledAt),
+          recent: users.filter((user) => sydneyDay(user.createdAt) >= recentStart),
+        };
+        return (
+          <>
+            <StatFilter
+              label="Filter users"
+              items={[
+                { label: "Total", icon: "users", tone: "new", hint: "Everyone with access", value: users.length, href: PATH, current: !group },
+                ...GROUPS.map((key) => ({ ...USER_GROUPS[key], value: members[key].length, href: hrefWith(PATH, { group: key }), current: key === group })),
+              ]}
+            />
+            <UsersTable
+              users={group ? members[group] : users}
+              roles={roles && roles.items}
+              logs={logs && logs.items}
+              currentUserId={currentUserId}
+              canCreate={canCreate}
+              canUpdate={canUpdate}
+              reload={state.reload}
+            />
+          </>
+        );
+      }}
+    </AdminData>
   );
 }

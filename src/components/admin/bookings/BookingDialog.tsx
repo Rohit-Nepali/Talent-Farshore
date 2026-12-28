@@ -16,12 +16,13 @@ interface BookingDialogProps {
   booking: Booking;
   canHandle: boolean;
   canCancel: boolean;
+  reload: () => Promise<void>;
   onDone: (message: string) => void;
   onClose: () => void;
 }
 
-export function BookingDialog({ booking, canHandle, canCancel, onDone, onClose }: BookingDialogProps) {
-  const { pending, error, run } = useAdminAction();
+export function BookingDialog({ booking, canHandle, canCancel, reload, onDone, onClose }: BookingDialogProps) {
+  const { pending, error, run } = useAdminAction(reload);
   const { id, name, slotStart, status } = booking;
   const showHandle = canHandle && status === "NEW";
   const showCancel = canCancel && status !== "CANCELLED";

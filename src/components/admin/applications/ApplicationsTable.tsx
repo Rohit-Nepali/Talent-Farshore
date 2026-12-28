@@ -16,9 +16,10 @@ interface ApplicationsTableProps {
   /** The status being filtered by, if any. */
   status: ApplicationStatus | undefined;
   canHandle: boolean;
+  reload: () => Promise<void>;
 }
 
-export function ApplicationsTable({ applications, status, canHandle }: ApplicationsTableProps) {
+export function ApplicationsTable({ applications, status, canHandle, reload }: ApplicationsTableProps) {
   const [openApplication, setOpenApplication] = useState<Application | null>(null);
   const [notice, setNotice] = useState("");
   const finish = (message: string) => {
@@ -56,6 +57,7 @@ export function ApplicationsTable({ applications, status, canHandle }: Applicati
         <ApplicationDialog
           application={applications.find(({ id }) => id === openApplication.id) ?? openApplication}
           canHandle={canHandle}
+          reload={reload}
           onDone={finish}
           onClose={() => setOpenApplication(null)}
         />
