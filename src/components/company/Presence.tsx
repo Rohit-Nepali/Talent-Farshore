@@ -1,5 +1,6 @@
 import { Reveal } from "@/components/ui/Reveal";
 import { COMPANY_NAME, OFFICE } from "@/content/company";
+import { REPLY_TIME } from "@/content/contact";
 import { CONTACT_EMAIL } from "@/content/links";
 import { OfficeStatus } from "./OfficeStatus";
 import { RouteMap } from "./RouteMap";
@@ -19,7 +20,7 @@ export function Presence() {
             <div><dt>{OFFICE.days}, {OFFICE.hours}</dt><dd><OfficeStatus /></dd></div>
             <div>
               <dt><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></dt>
-              <dd>We reply within one business day</dd>
+              <dd>We reply within {REPLY_TIME}</dd>
             </div>
           </dl>
           <a className="btn btn-outline" href={OFFICE.mapUrl} target="_blank" rel="noopener">View on map</a>

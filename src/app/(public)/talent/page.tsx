@@ -21,6 +21,7 @@ export default function TalentPage() {
         accent="var(--mint)"
       >
         <ButtonLink href={LINKS.book}>Book a free 20-min hiring call →</ButtonLink>
+        <ButtonLink href={LINKS.talentPool} variant="ghost">Join the talent pool</ButtonLink>
       </PageHero>
       <section className="directory-section" aria-label="Specialists">
         <div className="wrap">

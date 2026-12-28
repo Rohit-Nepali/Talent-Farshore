@@ -6,10 +6,11 @@ export const LINKS = {
   why: "/why-farshore",
   faq: "/faq",
   bookSpecialist: "/book?need=Hire+a+specialist",
-  contact: "/book?need=Project+brief",
+  contact: "/contact",
   contactAugmentation: "/book?need=Staff+augmentation",
   contactProduct: "/book?need=Build+a+product",
   openRoles: "/for-specialists",
+  talentPool: "/for-specialists?role=Another+role#apply",
 } as const;
 
 /** Booking page with "Role, skills or project" filled in. */
@@ -24,4 +25,5 @@ export const NAV = [
   { label: "Find Talent", href: "/talent" },
   { label: "How it works", href: LINKS.howItWorks },
   { label: "Company", href: LINKS.company },
+  { label: "Contact", href: LINKS.contact },
 ] as const;

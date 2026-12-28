@@ -24,7 +24,7 @@ export function ApplyForm({ role }: { role?: string }) {
       <TextField label="Email address" type="email" autoComplete="email" required />
       <SelectField label="Role" options={ROLES} defaultValue={role} />
       <TextField label="GitHub or LinkedIn URL" type="url" placeholder="https://" required />
-      <MailFormFooter button="Send my profile" state={state} error={error} />
+      <MailFormFooter button="Send my profile" state={state} error={error} sentText="Thanks, our team has your profile." />
     </form>
   );
 }

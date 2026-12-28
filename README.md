@@ -14,7 +14,7 @@ npm run dev   # http://localhost:3000
 - `src/app/layout.tsx`: fonts, metadata and global styles for every page
 - `src/app/(public)/layout.tsx`: intro, header and footer of the public site
 - `src/app/(public)/**/page.tsx`: the sections of each page, in order: `/`, `/services`,
-  `/talent`, `/how-it-works`, `/company`, `/why-farshore`, `/faq`, `/book`, `/for-specialists`
+  `/talent`, `/how-it-works`, `/company`, `/why-farshore`, `/faq`, `/book`, `/contact`, `/for-specialists`
 - `src/components/<section>/`: one component per file; SVG artwork that
   animates is in the section's `art/` folder
 - `src/app/(admin)/admin/`: the admin panel (see below)
@@ -27,7 +27,7 @@ npm run dev   # http://localhost:3000
 
 ## Forms
 
-`/book` and `/for-specialists` send to the API through
+`/book`, `/contact` and `/for-specialists` send to the API through
 `src/hooks/useSubmit.ts`. `/book?need=…` and
 `/for-specialists?role=…` prefill the forms. The backend is a
 separate NestJS service in `../server`, planned in `BACKEND_PLAN.md`.

@@ -15,7 +15,7 @@ export function Talent() {
         <TalentPreview />
         <OpenRoles />
         <p className="talent-more">
-          <ButtonLink href={`${LINKS.openRoles}?role=Another+role#apply`}>Join the talent pool →</ButtonLink>
+          <ButtonLink href={LINKS.talentPool}>Join the talent pool →</ButtonLink>
         </p>
       </div>
     </section>

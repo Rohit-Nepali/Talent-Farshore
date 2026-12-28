@@ -17,6 +17,7 @@ export const FOOTER_COLUMNS: { title: string; links: FooterLink[] }[] = [
       { label: "Why Farshore", href: LINKS.why },
       { label: "Case studies", href: `${LINKS.why}#cases` },
       { label: "FAQ", href: LINKS.faq },
+      { label: "Contact", href: LINKS.contact },
       { label: "For specialists", href: LINKS.openRoles },
     ],
   },

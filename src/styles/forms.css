@@ -8,7 +8,8 @@
 .form-card { padding: 36px; background: var(--surface); border-radius: 4px; }
 .form-footer { grid-column: 1 / -1; }
 .field { display: grid; gap: 6px; min-width: 0; align-content: start; font-size: 14px; font-weight: 500; }
-.field input, .field select {
+.field-wide { grid-column: 1 / -1; }
+.field :is(input, select, textarea) {
   width: 100%;
   min-width: 0;
   height: 48px;
@@ -19,8 +20,9 @@
   border: 1px solid #8aa0b8;
   border-radius: 4px;
 }
-.field input::placeholder { color: #6b7c90; }
-.field input:focus, .field select:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+.field textarea { height: auto; padding: 12px 14px; resize: vertical; }
+.field :is(input, textarea)::placeholder { color: #6b7c90; }
+.field :is(input, select, textarea):focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
 .form-footer { display: flex; align-items: center; gap: 20px; }
 .form-footer .btn { flex: none; }
 .form-footer p { font-size: 14px; color: var(--muted); }

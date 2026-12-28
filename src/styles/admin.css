@@ -459,15 +459,51 @@
   cursor: pointer;
   transition: background-color var(--quick);
 }
-.admin-menu-item strong {
-  margin-left: auto;
-  font-variant-numeric: tabular-nums;
-}
 .admin-menu-item:hover {
   background: var(--blue-tint);
 }
 .admin-menu-item:active {
   background: var(--blue-tint-press);
+}
+.admin-menu-panel:has(.admin-notices) {
+  width: 360px;
+}
+.admin-notices {
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  list-style: none;
+}
+.admin-notices .admin-menu-item {
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  margin: 0;
+  padding: 10px;
+}
+/* Paler than other menu items, so the tinted icon and count still show. */
+.admin-notices .admin-menu-item:hover {
+  background: #f3f9fd;
+}
+.admin-notices .admin-menu-item:active {
+  background: var(--blue-tint);
+}
+.admin-notice-text {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.4;
+}
+.admin-notice-text strong {
+  font-weight: 700;
+}
+.admin-notice-text .muted {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 400;
+}
+.admin-notices .admin-badge {
+  font-variant-numeric: tabular-nums;
 }
 .admin-main > main {
   max-width: 1440px;
@@ -1707,6 +1743,16 @@ html:has(.admin-dialog[open]) {
     position: relative;
     min-height: 52px;
     padding: 0 20px;
+  }
+  /* Lined up with the top bar, because under the bell it would run off the left edge. */
+  .admin-menu:has(.admin-notices) {
+    position: static;
+  }
+  .admin-menu:has(.admin-notices) .admin-menu-button {
+    position: relative;
+  }
+  .admin-menu-panel:has(.admin-notices) {
+    right: 20px;
   }
   .admin-main > main {
     padding: 24px 20px 48px;

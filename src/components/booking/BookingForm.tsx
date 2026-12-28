@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { CompanyFields } from "@/components/form/CompanyFields";
 import { SelectField } from "@/components/form/SelectField";
 import { TextField } from "@/components/form/TextField";
-import { START_TIMES, TEAM_SIZES } from "@/content/booking";
+import { START_TIMES } from "@/content/booking";
 import { mailEntries, type MailEntry } from "@/hooks/useMailForm";
 import { ChosenTime } from "./ChosenTime";
 import type { CallTime } from "./types";
@@ -33,10 +34,7 @@ export function BookingForm({ need = "", time, timeZone, onNext }: BookingFormPr
           onNext(mailEntries(event.currentTarget));
         }}
       >
-        <TextField label="Your name" autoComplete="name" required />
-        <TextField label="Work email" type="email" autoComplete="email" required />
-        <TextField label="Company" autoComplete="organization" required />
-        <SelectField label="Team size" options={Object.values(TEAM_SIZES)} defaultValue={TEAM_SIZES.ELEVEN_TO_FIFTY} />
+        <CompanyFields />
         <TextField
           label="Role, skills or project"
           placeholder="e.g. Senior React and Node.js engineer"

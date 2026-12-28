@@ -16,6 +16,7 @@
 @import "../styles/faq.css";
 @import "../styles/forms.css";
 @import "../styles/booking.css";
+@import "../styles/contact.css";
 @import "../styles/footer.css";
 /* Last, so its reduced-motion rules win. */
 @import "../styles/motion.css";
