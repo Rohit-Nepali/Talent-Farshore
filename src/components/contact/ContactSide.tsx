@@ -1,4 +1,5 @@
 import { OfficeStatus } from "@/components/company/OfficeStatus";
+import { ClockIcon } from "@/components/icons/ClockIcon";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { OFFICE } from "@/content/company";
 import { CONTACT_EMAIL, LINKS } from "@/content/links";
@@ -9,7 +10,7 @@ export function ContactSide() {
       <div>
         <h2>Rather talk it through?</h2>
         <p className="muted">Book a free 20-minute hiring call on Zoom.</p>
-        <ButtonLink href={LINKS.book} variant="outline">Pick a time</ButtonLink>
+        <ButtonLink href={LINKS.book}><ClockIcon />Pick a time</ButtonLink>
       </div>
       <div>
         <h2>Email us</h2>

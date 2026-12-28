@@ -1,4 +1,5 @@
 import { FormError } from "@/components/form/FormError";
+import { SendButton } from "@/components/form/SendButton";
 import type { MailEntry } from "@/hooks/useMailForm";
 import { ChosenTime } from "./ChosenTime";
 import type { CallTime } from "./types";
@@ -27,7 +28,7 @@ export function BookingReview({ time, timeZone, details, sending, error, onSend 
       </dl>
       {error && <FormError message={error} />}
       <div className="booking-actions">
-        <button type="button" className="btn" disabled={sending} onClick={onSend}>{sending ? "Sending…" : "Request my free call"}</button>
+        <SendButton type="button" label="Request my free call" sending={sending} onClick={onSend} />
       </div>
     </>
   );

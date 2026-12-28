@@ -53,6 +53,7 @@ section { padding: 90px 0; }
   transition: transform 0.25s;
 }
 .btn:hover { transform: translateY(-2px); }
+.btn:has(svg) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .btn-ghost { background: none; border-color: #5a7291; }
 .btn-outline { background: #fff; color: var(--ink); border-color: var(--line); }
 .btn-outline:hover { border-color: var(--blue); }

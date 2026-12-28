@@ -1,4 +1,5 @@
 import { FormError } from "./FormError";
+import { SendButton } from "./SendButton";
 
 interface MailFormFooterProps {
   button: string;
@@ -11,7 +12,7 @@ interface MailFormFooterProps {
 export function MailFormFooter({ button, state, error, sentText }: MailFormFooterProps) {
   return (
     <div className="form-footer">
-      <button type="submit" className="btn" disabled={state !== "idle"}>{state === "sending" ? "Sending…" : button}</button>
+      <SendButton type="submit" label={button} sending={state === "sending"} disabled={state === "sent"} />
       {error && <FormError message={error} />}
       <p role="status">{state === "sent" && sentText}</p>
     </div>

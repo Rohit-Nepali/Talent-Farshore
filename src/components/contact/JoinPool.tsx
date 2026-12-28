@@ -7,7 +7,7 @@ export function JoinPool() {
   return (
     <section id="talent-pool" className="join-pool">
       <div className="wrap">
-        <h2>Looking for work? <span className="text-accent">Join our talent pool</span></h2>
+        <h2>Looking for work?<br /><span className="text-accent">Join our talent pool</span></h2>
         <p className="section-intro">
           If you’re a specialist in Nepal, work full-time with one Australian team. We employ you locally and
           support you from your first interview onwards.

@@ -29,7 +29,7 @@ export function ContactForm() {
         <span>Role, skills or project *</span>
         <textarea name="Role, skills or project" rows={5} maxLength={900} placeholder="e.g. A senior React engineer to join our product team" required />
       </label>
-      <MailFormFooter button="Send" state={state} error={error} sentText={`Thanks, we’ve got your message. We’ll reply within ${REPLY_TIME}.`} />
+      <MailFormFooter button="Send a brief" state={state} error={error} sentText={`Thanks, we’ve got your message. We’ll reply within ${REPLY_TIME}.`} />
     </form>
   );
 }
