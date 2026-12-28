@@ -79,6 +79,17 @@ export const AUDIT_STYLES: Record<string, TileStyle> = {
 export const USER_DISABLED_STYLE: TileStyle = { icon: "userX", tone: "failed" };
 export const UNKNOWN_ACTION_STYLE: TileStyle = { icon: "activity", tone: "off" };
 
+/** Icons for the extra details the API logs, by their key. */
+export const AUDIT_META_ICONS: Record<string, AdminIconName> = {
+  roleKeys: "roles",
+  permissionKeys: "roles",
+  key: "hash",
+  from: "audit",
+  to: "arrowRight",
+  disabled: "userX",
+  passwordChanged: "lock",
+};
+
 export const AUDIT_RESULTS = { succeeded: "Succeeded", failed: "Failed" } as const;
 export type AuditResult = keyof typeof AUDIT_RESULTS;
 

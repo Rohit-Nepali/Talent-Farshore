@@ -9,6 +9,7 @@ import { slotSummary } from "@/lib/bookingSlots";
 import { AdminDialog } from "../ui/AdminDialog";
 import { Button } from "../ui/Button";
 import { ConfirmAction } from "../ui/ConfirmAction";
+import { DetailRow } from "../ui/DetailRow";
 import { SubmissionBadge } from "../ui/SubmissionBadge";
 
 interface BookingDialogProps {
@@ -33,16 +34,16 @@ export function BookingDialog({ booking, canHandle, canCancel, onDone, onClose }
   return (
     <AdminDialog title={name} onClose={onClose}>
       <dl className="admin-details">
-        <div><dt>Status</dt><dd><SubmissionBadge status={status} /></dd></div>
-        <div><dt>Reference</dt><dd><code>{reference(id)}</code></dd></div>
-        <div><dt>Call time</dt><dd>{slotStart ? slotSummary(Date.parse(slotStart), booking.timeZone) : "None chosen. Suggest times by email."}</dd></div>
-        <div><dt>Email</dt><dd><a href={`mailto:${booking.email}`}>{booking.email}</a></dd></div>
-        <div><dt>Company</dt><dd>{booking.company}, {TEAM_SIZES[booking.teamSize]}</dd></div>
-        <div><dt>What they need</dt><dd>{booking.need}</dd></div>
-        <div><dt>Preferred start</dt><dd>{START_TIMES[booking.startPref]}</dd></div>
-        <div><dt>Received</dt><dd>{dateTime(booking.createdAt)}</dd></div>
-        {booking.handledAt && <div><dt>Handled</dt><dd>{dateTime(booking.handledAt)}</dd></div>}
-        {booking.cancelledAt && <div><dt>Cancelled</dt><dd>{dateTime(booking.cancelledAt)}</dd></div>}
+        <DetailRow icon="inbox" label="Status"><SubmissionBadge status={status} /></DetailRow>
+        <DetailRow icon="hash" label="Reference"><code>{reference(id)}</code></DetailRow>
+        <DetailRow icon="calendarClock" label="Call time">{slotStart ? slotSummary(Date.parse(slotStart), booking.timeZone) : "None chosen. Suggest times by email."}</DetailRow>
+        <DetailRow icon="mail" label="Email"><a href={`mailto:${booking.email}`}>{booking.email}</a></DetailRow>
+        <DetailRow icon="building" label="Company">{booking.company}, {TEAM_SIZES[booking.teamSize]}</DetailRow>
+        <DetailRow icon="clipboardList" label="What they need">{booking.need}</DetailRow>
+        <DetailRow icon="bookings" label="Preferred start">{START_TIMES[booking.startPref]}</DetailRow>
+        <DetailRow icon="clock" label="Received">{dateTime(booking.createdAt)}</DetailRow>
+        {booking.handledAt && <DetailRow icon="circleCheck" label="Handled">{dateTime(booking.handledAt)}</DetailRow>}
+        {booking.cancelledAt && <DetailRow icon="circleX" label="Cancelled">{dateTime(booking.cancelledAt)}</DetailRow>}
       </dl>
       {error && <p className="admin-error" role="alert">{error}</p>}
       {(showHandle || showCancel) && (

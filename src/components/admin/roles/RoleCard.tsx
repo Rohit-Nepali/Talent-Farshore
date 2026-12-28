@@ -4,7 +4,7 @@ import { count } from "@/lib/admin/format";
 import type { Role } from "@/lib/admin/types";
 import { Button } from "../ui/Button";
 import { IconTile } from "../ui/IconTile";
-import { StatusBadge } from "../ui/StatusBadge";
+import { RoleTypeBadge } from "./RoleTypeBadge";
 
 interface RoleCardProps {
   role: Role;
@@ -23,7 +23,7 @@ export function RoleCard({ role, total, editable, onOpen }: RoleCardProps) {
       <div className="admin-role-head">
         <IconTile {...(ROLE_STYLES[role.key] ?? CUSTOM_ROLE_STYLE)} />
         <h2>{name}</h2>
-        <StatusBadge tone={isSystem ? "system" : "done"} icon={isSystem ? "lock" : "sliders"}>{isSystem ? "Built-in" : "Custom"}</StatusBadge>
+        <RoleTypeBadge isSystem={isSystem} />
       </div>
       <p className="admin-role-text muted">{description || "No description"}</p>
       <div className="admin-role-access">

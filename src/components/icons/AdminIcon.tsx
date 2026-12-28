@@ -42,6 +42,16 @@ const PATHS = {
   circleX: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9 9l6 6M15 9l-6 6",
   ban: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM5.7 5.7l12.6 12.6",
   activity: "M3 12h4l3-8 4 16 3-8h4",
+  circleAlert: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 8v4.5M12 16v.01",
+  hash: "M5 9h14M5 15h14M10 4L8 20M16 4l-2 16",
+  mail: "M3 5h18v14H3zM3 7l9 6 9-6",
+  briefcase: "M3 8h18v12H3zM9 8V4h6v4M3 13h18",
+  externalLink: "M14 4h6v6M20 4l-9 9M18 14v6H4V6h6",
+  calendarPlus: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M12 12.5v5M9.5 15h5",
+  calendarClock: "M20 10V6H4v14h7M4 10h16M8 3v4M16 3v4M17 21.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM17 15v2l1.3 1",
+  building: "M5 21V3h14v18M3 21h18M10 21v-4h4v4M9 7v.01M15 7v.01M9 12v.01M15 12v.01",
+  clipboardList: "M8 5H5v16h14V5h-3M8 3h8v4H8zM9 12h6M9 16h6",
+  database: "M12 9c4.4 0 8-1.3 8-3s-3.6-3-8-3-8 1.3-8 3 3.6 3 8 3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3",
   warning: "M12 4l9 16H3zM12 10v4M12 17v.01",
 } as const;
 

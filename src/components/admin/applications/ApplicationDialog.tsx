@@ -6,6 +6,7 @@ import { adminRequest } from "@/lib/admin/request";
 import type { Application } from "@/lib/admin/types";
 import { AdminDialog } from "../ui/AdminDialog";
 import { Button } from "../ui/Button";
+import { DetailRow } from "../ui/DetailRow";
 import { SubmissionBadge } from "../ui/SubmissionBadge";
 
 interface ApplicationDialogProps {
@@ -26,13 +27,13 @@ export function ApplicationDialog({ application, canHandle, onDone, onClose }: A
   return (
     <AdminDialog title={name} onClose={onClose}>
       <dl className="admin-details">
-        <div><dt>Status</dt><dd><SubmissionBadge status={status} /></dd></div>
-        <div><dt>Reference</dt><dd><code>{reference(id)}</code></dd></div>
-        <div><dt>Role</dt><dd>{application.role}</dd></div>
-        <div><dt>Email</dt><dd><a href={`mailto:${application.email}`}>{application.email}</a></dd></div>
-        <div><dt>Profile</dt><dd><a href={application.profileUrl} target="_blank" rel="noopener noreferrer">{application.profileUrl}</a></dd></div>
-        <div><dt>Received</dt><dd>{dateTime(application.createdAt)}</dd></div>
-        {application.handledAt && <div><dt>Handled</dt><dd>{dateTime(application.handledAt)}</dd></div>}
+        <DetailRow icon="inbox" label="Status"><SubmissionBadge status={status} /></DetailRow>
+        <DetailRow icon="hash" label="Reference"><code>{reference(id)}</code></DetailRow>
+        <DetailRow icon="briefcase" label="Role">{application.role}</DetailRow>
+        <DetailRow icon="mail" label="Email"><a href={`mailto:${application.email}`}>{application.email}</a></DetailRow>
+        <DetailRow icon="externalLink" label="Profile"><a href={application.profileUrl} target="_blank" rel="noopener noreferrer">{application.profileUrl}</a></DetailRow>
+        <DetailRow icon="clock" label="Received">{dateTime(application.createdAt)}</DetailRow>
+        {application.handledAt && <DetailRow icon="circleCheck" label="Handled">{dateTime(application.handledAt)}</DetailRow>}
       </dl>
       {error && <p className="admin-error" role="alert">{error}</p>}
       {canHandle && status === "NEW" && (

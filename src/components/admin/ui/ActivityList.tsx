@@ -1,3 +1,4 @@
+import { AdminIcon } from "@/components/icons/AdminIcon";
 import { auditResult, auditStyle } from "@/lib/admin/audit";
 import { dateTime, humanize } from "@/lib/admin/format";
 import type { AuditLog } from "@/lib/admin/types";
@@ -16,7 +17,7 @@ export function ActivityList({ logs }: { logs: AuditLog[] }) {
             <p className="muted"><ActorName log={log} /></p>
           </div>
           <ResultBadge result={auditResult(log)} />
-          <time dateTime={log.createdAt}>{dateTime(log.createdAt)}</time>
+          <time dateTime={log.createdAt}><AdminIcon name="clock" />{dateTime(log.createdAt)}</time>
         </li>
       ))}
     </ul>

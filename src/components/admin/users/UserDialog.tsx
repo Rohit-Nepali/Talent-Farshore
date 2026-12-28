@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { AdminIcon } from "@/components/icons/AdminIcon";
 import { PASSWORD_LENGTH } from "@/content/admin";
 import { useAdminAction } from "@/hooks/useAdminAction";
 import { dateTime } from "@/lib/admin/format";
@@ -10,6 +11,7 @@ import { ActivityList } from "../ui/ActivityList";
 import { AdminDialog } from "../ui/AdminDialog";
 import { Button } from "../ui/Button";
 import { ConfirmAction } from "../ui/ConfirmAction";
+import { DetailRow } from "../ui/DetailRow";
 import { AccountBadge } from "./AccountBadge";
 import { PasswordField } from "./PasswordField";
 import { RolePicker } from "./RolePicker";
@@ -45,20 +47,20 @@ export function UserDialog({ user, roles, logs, isSelf, canUpdate, onDone, onClo
   return (
     <AdminDialog title={user.email} onClose={onClose}>
       <dl className="admin-details">
-        <div><dt>Status</dt><dd><AccountBadge disabled={user.disabledAt !== null} /></dd></div>
-        <div><dt>Roles</dt><dd>{user.roles.map((role) => role.name).join(", ") || "None"}</dd></div>
-        <div><dt>Added</dt><dd>{dateTime(user.createdAt)}</dd></div>
-        {user.disabledAt && <div><dt>Disabled</dt><dd>{dateTime(user.disabledAt)}</dd></div>}
+        <DetailRow icon={user.disabledAt ? "userX" : "userCheck"} label="Status"><AccountBadge disabled={user.disabledAt !== null} /></DetailRow>
+        <DetailRow icon="roles" label="Roles">{user.roles.map((role) => role.name).join(", ") || "None"}</DetailRow>
+        <DetailRow icon="calendarPlus" label="Added">{dateTime(user.createdAt)}</DetailRow>
+        {user.disabledAt && <DetailRow icon="ban" label="Disabled">{dateTime(user.disabledAt)}</DetailRow>}
       </dl>
       {logs && (
         <section className="admin-dialog-section">
-          <h3>Recent activity</h3>
+          <h3><AdminIcon name="activity" />Recent activity</h3>
           {activity.length > 0 ? <ActivityList logs={activity} /> : <p className="muted">None in the newest {logs.length} audit records.</p>}
         </section>
       )}
       {canUpdate && (
         <section className="admin-dialog-section">
-          <h3>Manage access</h3>
+          <h3><AdminIcon name="sliders" />Manage access</h3>
           <form className="admin-form" onSubmit={submit}>
             {roles
               ? <RolePicker roles={roles} selected={roleKeys} onChange={setRoleKeys} />

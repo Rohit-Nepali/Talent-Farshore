@@ -1,4 +1,5 @@
 import { AdminIcon } from "@/components/icons/AdminIcon";
+import { ROLE_AREAS } from "@/content/admin";
 import { humanize } from "@/lib/admin/format";
 
 interface PermissionMatrixProps {
@@ -28,14 +29,14 @@ export function PermissionMatrix({ catalog, selected, onChange }: PermissionMatr
   return (
     <div className="admin-matrix">
       <table>
-        <caption>Permissions</caption>
+        <caption><span><AdminIcon name="roles" />Permissions</span></caption>
         <thead>
           <tr><th scope="col">Module</th>{actions.map((action) => <th key={action} scope="col">{humanize(action)}</th>)}</tr>
         </thead>
         <tbody>
           {modules.map((module) => (
             <tr key={module}>
-              <th scope="row">{humanize(module)}</th>
+              <th scope="row"><span><AdminIcon name={ROLE_AREAS.find((area) => area.module === module)?.icon ?? "sliders"} />{humanize(module)}</span></th>
               {actions.map((action) => <td key={action}>{cell(`${module}.${action}`)}</td>)}
             </tr>
           ))}

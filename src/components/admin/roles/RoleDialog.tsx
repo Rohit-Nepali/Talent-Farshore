@@ -3,13 +3,16 @@
 import { useState, type FormEvent } from "react";
 import { TextField } from "@/components/form/TextField";
 import { useAdminAction } from "@/hooks/useAdminAction";
+import { count } from "@/lib/admin/format";
 import { adminRequest } from "@/lib/admin/request";
 import type { Role } from "@/lib/admin/types";
 import { AdminDialog } from "../ui/AdminDialog";
 import { Button } from "../ui/Button";
 import { ConfirmAction } from "../ui/ConfirmAction";
+import { DetailRow } from "../ui/DetailRow";
 import { AssignedUsers } from "./AssignedUsers";
 import { PermissionMatrix } from "./PermissionMatrix";
+import { RoleTypeBadge } from "./RoleTypeBadge";
 
 interface RoleDialogProps {
   /** Null to create one. */
@@ -38,11 +41,20 @@ export function RoleDialog({ role, catalog, assigned, editable, onDone, onClose 
     );
   };
 
+  const details = role && (
+    <dl className="admin-details">
+      <DetailRow icon={role.isSystem ? "lock" : "sliders"} label="Type"><RoleTypeBadge isSystem={role.isSystem} /></DetailRow>
+      <DetailRow icon="hash" label="Key"><code>{role.key}</code></DetailRow>
+      <DetailRow icon="users" label="Users">{count(role.userCount)}</DetailRow>
+      {!editable && role.description && <DetailRow icon="info" label="Description">{role.description}</DetailRow>}
+    </dl>
+  );
+
   if (!editable) {
     return (
       <AdminDialog title={role?.name ?? "Role"} onClose={onClose}>
         <p className="muted">{role?.isSystem ? "This is a built-in role, so it can’t be changed." : "You can view this role but not change it."}</p>
-        {role?.description && <p className="admin-role-full">{role.description}</p>}
+        {details}
         <PermissionMatrix catalog={catalog} selected={permissionKeys} />
         {assigned && <AssignedUsers emails={assigned} />}
       </AdminDialog>
@@ -50,6 +62,7 @@ export function RoleDialog({ role, catalog, assigned, editable, onDone, onClose 
   }
   return (
     <AdminDialog title={role ? `Edit ${role.name}` : "Create role"} onClose={onClose}>
+      {details}
       <form className="admin-form" onSubmit={submit}>
         <TextField label="Name" required maxLength={100} value={name} onChange={(event) => setName(event.target.value)} />
         {!role && (
