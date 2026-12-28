@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { TextField } from "@/components/form/TextField";
 import { adminRequest, leaveTo } from "@/lib/admin/request";
 import { Button } from "./ui/Button";
+import { PasswordField } from "./users/PasswordField";
 
 export function LoginForm() {
   const expired = useSearchParams().has("expired");
@@ -30,7 +31,7 @@ export function LoginForm() {
     <form className="admin-form" method="post" onSubmit={submit}>
       {expired && !error && <p className="admin-info" role="status">Your session has ended. Sign in again to continue.</p>}
       <TextField label="Email" type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} />
-      <TextField label="Password" type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} />
+      <PasswordField label="Password" current required value={password} onChange={setPassword} />
       {error && <p className="admin-error" role="alert">{error}</p>}
       <Button type="submit" icon="logIn" label="Sign in" loading={pending} />
     </form>

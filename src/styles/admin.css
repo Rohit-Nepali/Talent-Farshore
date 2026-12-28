@@ -605,7 +605,7 @@
   padding-bottom: 9px;
   font-size: 14px;
 }
-.admin-search-box {
+:is(.admin-search-box, .field-box) {
   position: relative;
 }
 .admin-search-box > svg {
@@ -622,7 +622,17 @@
 .admin-search-box input::-webkit-search-cancel-button {
   display: none;
 }
-.admin-search-box button {
+.field-box {
+  display: grid;
+}
+.admin .field-box input {
+  padding-right: 44px;
+}
+/* Edge adds its own reveal button. */
+.field-box input::-ms-reveal {
+  display: none;
+}
+:is(.admin-search-box, .field-box) button {
   position: absolute;
   top: 5px;
   right: 5px;
@@ -636,14 +646,14 @@
   color: var(--muted);
   cursor: pointer;
 }
-.admin-search-box button:hover {
+:is(.admin-search-box, .field-box) button:hover {
   background: var(--blue-tint);
   color: var(--ink);
 }
-.admin-search-box button:active {
+:is(.admin-search-box, .field-box) button:active {
   background: var(--blue-tint-press);
 }
-.admin-search-box button svg {
+:is(.admin-search-box, .field-box) button svg {
   width: 18px;
   height: 18px;
 }

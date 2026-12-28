@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { TextField } from "@/components/form/TextField";
 import { PASSWORD_LENGTH } from "@/content/admin";
 import { useAdminAction } from "@/hooks/useAdminAction";
 import { passwordErrors, type PasswordChange } from "@/lib/admin/passwordErrors";
@@ -49,16 +48,7 @@ export function PasswordForm({ email }: { email: string }) {
       <form ref={formRef} className="admin-form" method="post" noValidate onSubmit={submit}>
         {/* Tells password managers which account to update. */}
         <input type="text" name="username" autoComplete="username" value={email} readOnly hidden />
-        <TextField
-          label="Current password"
-          type="password"
-          autoComplete="current-password"
-          required
-          maxLength={PASSWORD_LENGTH.max}
-          value={values.current}
-          error={errors.current}
-          onChange={(event) => set("current")(event.target.value)}
-        />
+        <PasswordField label="Current password" current required maxLength={PASSWORD_LENGTH.max} value={values.current} error={errors.current} onChange={set("current")} />
         <div className="admin-field-pair">
           <PasswordField label="New password" required value={values.next} error={errors.next} onChange={set("next")} />
           <PasswordField label="Repeat new password" required value={values.repeat} error={errors.repeat} onChange={set("repeat")} />
