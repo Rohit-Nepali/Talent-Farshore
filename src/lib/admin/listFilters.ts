@@ -8,6 +8,9 @@ export interface ListFilters<Status extends string = string> {
   from?: string;
   to?: string;
   cursor?: string;
+  /** The cursors of the pages before this one, and its number. Only the pager reads them. */
+  trail?: string;
+  page?: string;
 }
 
 /** One value from the address. Empty fields and repeated keys count as not set. */
@@ -25,12 +28,15 @@ export function listFilters<Status extends string>(params: ListParams, statuses:
     const value = param(params, key);
     return value && isDay(value) ? value : undefined;
   };
+  const page = param(params, "page");
   return {
     status: oneOf(statuses, param(params, "status")),
     q: param(params, "q"),
     from: day("from"),
     to: day("to"),
     cursor: param(params, "cursor"),
+    trail: param(params, "trail"),
+    page: page && /^[1-9]\d{0,5}$/.test(page) ? page : undefined,
   };
 }
 

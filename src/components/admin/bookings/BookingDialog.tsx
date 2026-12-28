@@ -47,12 +47,7 @@ export function BookingDialog({ booking, canHandle, canCancel, onDone, onClose }
       {error && <p className="admin-error" role="alert">{error}</p>}
       {(showHandle || showCancel) && (
         <div className="admin-dialog-foot">
-          {showHandle && (
-            <div>
-              <Button icon="check" label="Mark as handled" loading={pending} onClick={markHandled} />
-              <p className="muted">You’ve dealt with this request.{slotStart && " The call time stays reserved."}</p>
-            </div>
-          )}
+          {showHandle && <Button icon="check" label="Mark as handled" loading={pending} onClick={markHandled} />}
           {showCancel && (
             <ConfirmAction
               label="Cancel booking"
@@ -68,6 +63,7 @@ export function BookingDialog({ booking, canHandle, canCancel, onDone, onClose }
               It can’t be undone, and {name} won’t be told automatically, so email them yourself.
             </ConfirmAction>
           )}
+          {showHandle && <p className="muted">Mark as handled once you’ve dealt with this request.{slotStart && " The call time stays reserved."}</p>}
         </div>
       )}
     </AdminDialog>

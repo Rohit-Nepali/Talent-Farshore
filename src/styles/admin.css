@@ -203,6 +203,30 @@
 .admin-mark {
   display: none;
 }
+.admin-collapse {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--quick),
+    color var(--quick);
+}
+.admin-collapse:hover {
+  background: var(--navy-raised);
+  color: #fff;
+}
+.admin-collapse:active {
+  background: #1c3252;
+}
 .admin-drawer {
   display: flex;
   flex: 1;
@@ -938,9 +962,9 @@ html:has(.admin-dialog[open]) {
   overflow-wrap: anywhere;
 }
 .admin-dialog-foot {
-  display: grid;
-  justify-items: start;
-  gap: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   margin-top: 24px;
 }
 .admin-form + .admin-dialog-foot {
@@ -948,10 +972,11 @@ html:has(.admin-dialog[open]) {
   border-top: 1px solid var(--line);
 }
 .admin-dialog-foot .muted {
-  margin-top: 6px;
+  width: 100%;
   font-size: 14px;
 }
 .admin-confirm {
+  order: 1;
   width: 100%;
   padding: 16px;
   border: 1px solid var(--danger);
@@ -1611,6 +1636,11 @@ html:has(.admin-dialog[open]) {
   }
   .is-collapsed .admin-mark {
     display: block;
+  }
+  /* Too narrow for both, so the button sits under the mark. */
+  .is-collapsed .admin-collapse {
+    position: static;
+    margin: 0 auto;
   }
   .is-collapsed .admin-nav-item span {
     position: absolute;

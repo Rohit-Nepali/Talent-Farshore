@@ -19,6 +19,7 @@ interface AdminShellProps { nav: ReactNode; account: ReactNode; children: ReactN
 export function AdminShell({ nav, account, children }: AdminShellProps) {
   const [collapsed, setCollapsed] = useState(false);
   const { open, rootRef, buttonRef, toggle, close } = useMobileMenu(DESKTOP);
+  const collapseLabel = collapsed ? "Expand sidebar" : "Collapse sidebar";
   return (
     <div className={`admin-shell ${collapsed ? "is-collapsed" : ""}`}>
       <a className="admin-skip" href="#admin-content">Skip to content</a>
@@ -27,6 +28,17 @@ export function AdminShell({ nav, account, children }: AdminShellProps) {
           <Image className="admin-logo" src="/assets/logo-white.svg" alt="" width={149} height={36} loading="eager" />
           <Image className="admin-mark" src="/assets/brand/mark.svg" alt="" width={34} height={27} loading="eager" />
         </Link>
+        <button
+          type="button"
+          className="admin-collapse"
+          aria-label={collapseLabel}
+          title={collapseLabel}
+          aria-expanded={!collapsed}
+          aria-controls={NAV_ID}
+          onClick={() => setCollapsed((value) => !value)}
+        >
+          <AdminIcon name={collapsed ? "expand" : "collapse"} />
+        </button>
         <MenuButton ref={buttonRef} open={open} controls={NAV_ID} onClick={toggle} />
         <div
           id={NAV_ID}
@@ -39,16 +51,6 @@ export function AdminShell({ nav, account, children }: AdminShellProps) {
               <AdminIcon name="logout" />
               <span>Log out</span>
             </LogoutButton>
-            <button
-              type="button"
-              className="admin-nav-item admin-collapse"
-              aria-expanded={!collapsed}
-              aria-controls={NAV_ID}
-              onClick={() => setCollapsed((value) => !value)}
-            >
-              <AdminIcon name={collapsed ? "expand" : "collapse"} />
-              <span>{collapsed ? "Expand sidebar" : "Collapse sidebar"}</span>
-            </button>
           </div>
         </div>
       </header>

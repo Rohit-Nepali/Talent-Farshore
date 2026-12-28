@@ -13,6 +13,7 @@ import { Pager } from "../ui/Pager";
 import { AuditTable } from "./AuditTable";
 
 const PATH = "/admin/audit-logs";
+const PAGE_SIZE = 15;
 const RESULTS = Object.keys(AUDIT_RESULTS) as AuditResult[];
 
 /** The choices for a filter, always including the one in use. */
@@ -35,6 +36,7 @@ export async function AuditLogs({ searchParams }: { searchParams: Promise<ListPa
       extraActive
         ? (log) => (!actor || log.actorEmail === actor) && (!action || log.action === action) && (!result || auditResult(log) === result)
         : undefined,
+      PAGE_SIZE,
     ),
     // The filters offer the actors and actions found in the newest records.
     adminGet<CursorPage<AuditLog>>("/audit-logs?limit=100"),

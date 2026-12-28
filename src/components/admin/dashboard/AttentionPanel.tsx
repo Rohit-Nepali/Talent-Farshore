@@ -35,7 +35,7 @@ export async function AttentionPanel({ overview, canAudit }: { overview: Overvie
   }
   return (
     <section id="needs-attention" className="admin-panel" aria-labelledby="attention-title">
-      <div className="admin-panel-head"><h2 id="attention-title">Needs attention</h2></div>
+      <div className="admin-panel-head"><h2 id="attention-title">Activities</h2></div>
       {items.length === 0 ? (
         <p className="admin-panel-empty muted">You’re up to date. Nothing needs attention.</p>
       ) : (

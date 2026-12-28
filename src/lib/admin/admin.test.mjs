@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { axisTicks, countByRun, shiftDay } from "./days.ts";
+import { pagePositions } from "./paging.ts";
 import { walk } from "./walk.ts";
 
 /** A pretend API over rows 1…total, newest (1) first, `size` to a page. */
@@ -47,4 +48,20 @@ test("axis: whole-number marks that reach the largest value", () => {
   assert.deepEqual(axisTicks(3), [0, 1, 2, 3]);
   assert.deepEqual(axisTicks(9), [0, 5, 10]);
   assert.deepEqual(axisTicks(37), [0, 10, 20, 30, 40]);
+});
+
+test("paging: previous retraces next, for as far as the address remembers", () => {
+  const first = {};
+  const second = pagePositions(first, "a").next;
+  const third = pagePositions(second, "b").next;
+  assert.deepEqual(third, { cursor: "b", trail: "start.a", page: "3" });
+  assert.deepEqual(pagePositions(third, null).previous, second);
+  assert.equal(pagePositions(second, null).previous.cursor, undefined);
+  assert.equal(pagePositions(first, null).previous, null);
+
+  let position = first;
+  for (let page = 2; page <= 40; page += 1) position = pagePositions(position, `c${page}`).next;
+  while (pagePositions(position, null).previous) position = pagePositions(position, null).previous;
+  assert.deepEqual(position, { cursor: "c10", trail: undefined, page: "10" });
+  assert.equal(pagePositions(position, null).first.cursor, undefined);
 });
