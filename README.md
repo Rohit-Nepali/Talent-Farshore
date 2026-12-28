@@ -38,8 +38,8 @@ separate NestJS service in `../server`, planned in `BACKEND_PLAN.md`.
 site links to it. Create the first account with the server's `admin:create`
 script, then sign in at `/admin/login`.
 
-- `src/lib/admin/api.ts` reads the session and the header's counts on the server,
-  `request.ts` reads everything else and sends changes from the browser, and
+- `src/lib/admin/api.ts` reads the session on the server, `request.ts` reads
+  everything else and sends changes from the browser, and
   `types.ts` mirrors the API's responses
 - Each section checks access in a server component, then its `*View` loads the
   data with `useAdminData`

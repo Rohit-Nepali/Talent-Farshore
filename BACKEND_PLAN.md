@@ -127,6 +127,8 @@ global filter. Cursor pagination on admin lists.
 | POST | `/api/v1/applications` | public, limited, `Idempotency-Key` | 201 `{id}`; 422 validation |
 | POST | `/api/v1/admin/auth/login` / `logout` | public / admin | Sets/revokes session cookie |
 | GET | `/api/v1/admin/auth/me`, `/admin/overview` | admin session | Current user; inbox counts |
+| GET | `/api/v1/admin/notifications` | admin session | Waiting and unread counts; polled every minute, never extends the session |
+| POST | `/api/v1/admin/notifications/read` | admin session | Marks groups read up to a time; own state only, not audited |
 | GET | `/api/v1/admin/bookings`, `/applications` | `*.read` | Inbox list (cursor + status filter) |
 | PATCH | `/api/v1/admin/bookings/:id`, `/applications/:id` | `*.update` | `HANDLED` |
 | POST | `/api/v1/admin/bookings/:id/cancel` | `bookings.cancel` | Cancels and frees the slot |
@@ -155,7 +157,8 @@ webhooks, calendar API sync, OpenAPI-generated client.
 - **Admin authorization**: deny by default, explicit `@Public()`,
   `@AuthenticatedOnly()` or `@RequirePermissions()`;
   CSRF = SameSite=Strict + `Origin` check + double-submit token on mutations.
-  Every admin mutation writes an `AuditLog` row (phase 2).
+  Every admin mutation writes an `AuditLog` row (phase 2), except marking your
+  own notifications as read.
 - **Rate limits**: per-IP + route on public POSTs and login (e.g. bookings and
   applications 5 per 10 min, login 5 per min with backoff), availability 60
   per min; 429 + `Retry-After`. With one replica, `@nestjs/throttler`

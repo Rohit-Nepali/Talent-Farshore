@@ -1,9 +1,9 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
-import type { AdminSession, OverviewCounts, PermissionKey } from "./types";
+import type { AdminSession, PermissionKey } from "./types";
 
-/** Server-side reads: the session and the header's counts. Everything else goes through request.ts in the browser. */
+/** Reads the session on the server. Everything else goes through request.ts in the browser. */
 const API_ORIGIN = process.env.API_ORIGIN ?? "http://localhost:8000";
 const SESSION_COOKIE = "fs_admin_session";
 const TIMEOUT_MS = 10_000;
@@ -31,7 +31,5 @@ export const getSession = cache(async (): Promise<AdminSession> => {
   const { user, permissions } = await adminGet<AdminSession>("/auth/me");
   return { user, permissions };
 });
-
-export const getOverview = cache(() => adminGet<OverviewCounts>("/overview"));
 
 export const can = (session: AdminSession, permission: PermissionKey) => session.permissions.includes(permission);

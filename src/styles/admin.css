@@ -488,6 +488,9 @@
 .admin-notices .admin-menu-item:active {
   background: var(--blue-tint);
 }
+.admin-menu-foot {
+  padding: 4px 16px 16px;
+}
 .admin-notice-text {
   flex: 1;
   min-width: 0;

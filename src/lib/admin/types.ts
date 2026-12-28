@@ -90,5 +90,9 @@ export interface OverviewCounts {
   applications: { new: number; handled: number } | null;
 }
 
+export type NotificationGroup = "bookings" | "applications";
+/** New submissions, and how many of them this admin hasn't read. A group is null when they may not read it. */
+export type Notifications = Record<NotificationGroup, { waiting: number; unread: number } | null> & { asOf: string };
+
 /** Query string of a page. A repeated key arrives as an array. */
 export type ListParams = Record<string, string | string[] | undefined>;
