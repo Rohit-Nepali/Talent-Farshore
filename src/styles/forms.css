@@ -23,6 +23,7 @@
 .field textarea { height: auto; padding: 12px 14px; resize: vertical; }
 .field :is(input, textarea)::placeholder { color: #6b7c90; }
 .field :is(input, select, textarea):focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+.field-error { font-size: 14px; color: #b3341f; }
 .form-footer { display: flex; align-items: center; gap: 20px; }
 .form-footer .btn { flex: none; }
 .form-footer p { font-size: 14px; color: var(--muted); }

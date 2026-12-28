@@ -1,5 +1,6 @@
 import { OFFICE } from "@/content/company";
 import { slotLabel } from "@/lib/bookingSlots";
+import type { RoleName } from "./types";
 
 // Node and browsers disagree on the space before "am"/"pm", which would break hydration.
 const plainSpaces = (text: string) => text.replace(/\s/g, " ");
@@ -24,6 +25,12 @@ export const sydneyDay = (date: Date | string) => DAY.format(new Date(date));
 
 /** "2026-03-09" → "9 Mar". */
 export const shortDay = (day: string) => plainSpaces(SHORT_DAY.format(new Date(day)));
+
+export const roleList = (roles: RoleName[]) => roles.map((role) => role.name).join(", ") || "None";
+
+/** Null when the admin has no picture. */
+export const avatarUrl = (userId: string, version: number | null) =>
+  version === null ? null : `/api/v1/admin/users/${userId}/avatar?v=${version}`;
 
 export const count = (value: number) => COUNT.format(value);
 

@@ -8,7 +8,7 @@ export async function AdminAccount() {
   return (
     <div className="admin-account">
       {(can(session, "bookings.read") || can(session, "applications.read")) && <NotificationMenu />}
-      <ProfileMenu email={user.email} roles={user.roles.map((role) => role.name).join(", ") || "No roles assigned"} />
+      <ProfileMenu user={user} />
     </div>
   );
 }

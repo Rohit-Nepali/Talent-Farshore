@@ -378,6 +378,17 @@
   font-size: 14px;
   font-weight: 700;
 }
+.admin-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.admin-avatar.is-large {
+  width: 128px;
+  height: 128px;
+  font-size: 48px;
+}
 .admin-profile-email {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -721,6 +732,10 @@
   display: flex;
   align-items: center;
   gap: 10px;
+}
+.admin-person-email {
+  display: block;
+  font-size: 13px;
 }
 .admin-tags {
   display: flex;
@@ -1165,6 +1180,58 @@ html:has(.admin-dialog[open]) {
 .admin-panel-empty {
   padding: 40px 0;
   text-align: center;
+}
+/* The profile page: who you are on the left, what you can change on the right. */
+.admin-profile {
+  display: grid;
+  grid-template-columns: minmax(220px, 3fr) minmax(0, 8fr);
+  align-items: start;
+  gap: 16px;
+  max-width: 1100px;
+}
+.admin-profile > :first-child {
+  grid-row: span 2;
+}
+.admin-profile.admin-skeleton > i {
+  height: 200px;
+  border-radius: var(--panel-radius);
+}
+.admin-profile.admin-skeleton > i:first-of-type {
+  grid-row: span 2;
+  height: 416px;
+}
+.admin-picture {
+  display: grid;
+  gap: 16px;
+}
+.admin-picture .muted {
+  font-size: 14px;
+}
+.admin-picture .admin-btn {
+  width: 100%;
+}
+.admin-identity {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.admin-identity h2 {
+  font-size: 20px;
+}
+.admin-identity .admin-tags {
+  margin-top: 10px;
+}
+/* The result sits beside the button that caused it. */
+.admin-profile .admin-actions {
+  align-items: center;
+}
+.admin-profile .admin-notice {
+  min-height: 0;
+  margin: 0;
+}
+.admin-field-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 16px;
 }
 .admin-chip {
   display: grid;
@@ -1812,6 +1879,12 @@ html:has(.admin-dialog[open]) {
   }
 }
 @media (max-width: 720px) {
+  .admin-profile {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-profile > :first-child {
+    grid-row: auto;
+  }
   .admin-skeleton .is-filters {
     height: 235px;
   }

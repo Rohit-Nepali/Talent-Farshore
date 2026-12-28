@@ -1,6 +1,8 @@
-export type AdminResult = { ok: true } | { ok: false; message: string };
+/** `status` is set only when the API refused the change itself, not for 401, 429, 5xx or no answer. */
+export interface AdminFailure { ok: false; message: string; status?: number }
+export type AdminResult = { ok: true } | AdminFailure;
 
-type Method = "POST" | "PATCH" | "DELETE";
+type Method = "POST" | "PUT" | "PATCH" | "DELETE";
 
 const CSRF_COOKIE = "fs_admin_csrf";
 const LOGIN_PATH = "/auth/login";
@@ -19,7 +21,7 @@ function csrfToken(): string {
 }
 
 /** Calls the admin API and turns its problem+json errors into a message. */
-async function call(path: string, init: RequestInit): Promise<{ ok: true; response: Response } | { ok: false; message: string }> {
+async function call(path: string, init: RequestInit): Promise<{ ok: true; response: Response } | AdminFailure> {
   let response: Response;
   try {
     response = await fetch(`/api/v1/admin${path}`, init);
@@ -35,7 +37,7 @@ async function call(path: string, init: RequestInit): Promise<{ ok: true; respon
   if (response.status === 429) return { ok: false, message: "Too many attempts. Wait a minute and try again." };
   if (response.status >= 500) return { ok: false, message: UNREACHABLE };
   const problem = (await response.json().catch(() => null)) as { detail?: string } | null;
-  return { ok: false, message: problem?.detail ?? "That didn’t work. Try again." };
+  return { ok: false, message: problem?.detail ?? "That didn’t work. Try again.", status: response.status };
 }
 
 /** Sends a change. */

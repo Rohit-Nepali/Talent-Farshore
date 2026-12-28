@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { axisTicks, countByRun, shiftDay } from "./days.ts";
 import { pagePositions } from "./paging.ts";
+import { passwordErrors } from "./passwordErrors.ts";
 import { adminRead } from "./request.ts";
 import { walk } from "./walk.ts";
 
@@ -86,4 +87,15 @@ test("adminRead: returns the data, or throws a message to show", async (t) => {
   answer(401, "");
   await assert.rejects(adminRead("/users", signal), /session has ended/);
   assert.deepEqual(visited, ["/admin/login?expired=1"]);
+});
+
+test("passwordErrors: names every field to fix, and none for a good change", () => {
+  const limits = { min: 12, max: 200 };
+  const good = "a long new password";
+  const fields = (current, next, repeat) => Object.keys(passwordErrors({ current, next, repeat }, limits));
+  assert.deepEqual(fields("", "", ""), ["current", "next", "repeat"]);
+  assert.deepEqual(fields("old", "short", "short"), ["next"]);
+  assert.deepEqual(fields(good, good, good), ["next"]);
+  assert.deepEqual(fields("old", good, "other"), ["repeat"]);
+  assert.deepEqual(fields("old", good, good), []);
 });

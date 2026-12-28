@@ -1,10 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { AdminIcon } from "@/components/icons/AdminIcon";
-import { PASSWORD_LENGTH } from "@/content/admin";
+import { PASSWORD_LENGTH, PROFILE_PAGE } from "@/content/admin";
 import { useAdminAction } from "@/hooks/useAdminAction";
-import { dateTime } from "@/lib/admin/format";
+import { dateTime, roleList } from "@/lib/admin/format";
 import { adminRequest } from "@/lib/admin/request";
 import type { AdminUser, AuditLog, Role } from "@/lib/admin/types";
 import { ActivityList } from "../ui/ActivityList";
@@ -48,8 +49,9 @@ export function UserDialog({ user, roles, logs, isSelf, canUpdate, reload, onDon
   return (
     <AdminDialog title={user.email} onClose={onClose}>
       <dl className="admin-details">
+        {user.name && <DetailRow icon="user" label="Name">{user.name}</DetailRow>}
         <DetailRow icon={user.disabledAt ? "userX" : "userCheck"} label="Status"><AccountBadge disabled={user.disabledAt !== null} /></DetailRow>
-        <DetailRow icon="roles" label="Roles">{user.roles.map((role) => role.name).join(", ") || "None"}</DetailRow>
+        <DetailRow icon="roles" label="Roles">{roleList(user.roles)}</DetailRow>
         <DetailRow icon="calendarPlus" label="Added">{dateTime(user.createdAt)}</DetailRow>
         {user.disabledAt && <DetailRow icon="ban" label="Disabled">{dateTime(user.disabledAt)}</DetailRow>}
       </dl>
@@ -66,11 +68,14 @@ export function UserDialog({ user, roles, logs, isSelf, canUpdate, reload, onDon
             {roles
               ? <RolePicker roles={roles} selected={roleKeys} onChange={setRoleKeys} />
               : <p className="muted">You need access to roles to change this user’s roles.</p>}
-            <PasswordField label="New password" value={password} onChange={setPassword} />
-            <p className="muted">
-              Leave empty to keep the current one. A new one needs at least {PASSWORD_LENGTH.min} characters and signs them out
-              {isSelf && " on other devices"}.
-            </p>
+            {isSelf ? (
+              <p className="muted">Change your own password on <Link className="admin-link" href={PROFILE_PAGE.href}>your profile</Link>.</p>
+            ) : (
+              <>
+                <PasswordField label="New password" value={password} onChange={setPassword} />
+                <p className="muted">Leave empty to keep the current one. A new one needs at least {PASSWORD_LENGTH.min} characters and signs them out.</p>
+              </>
+            )}
             {error && <p className="admin-error" role="alert">{error}</p>}
             <div className="admin-actions">
               <Button type="submit" icon="check" label="Save changes" loading={pending} disabled={roleKeys.length === 0 || (!rolesChanged && !password)} />

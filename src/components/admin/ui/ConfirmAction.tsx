@@ -12,6 +12,8 @@ interface ConfirmActionProps {
   confirmIcon: AdminIconName;
   keepLabel: string;
   keepIcon: AdminIconName;
+  /** For a minor action: only the confirming button is red. */
+  quiet?: boolean;
   pending: boolean;
   onConfirm: () => void;
   /** What will happen. */
@@ -19,10 +21,10 @@ interface ConfirmActionProps {
 }
 
 /** A destructive action that explains itself before it runs. */
-export function ConfirmAction({ label, labelIcon, confirmLabel, confirmIcon, keepLabel, keepIcon, pending, onConfirm, children }: ConfirmActionProps) {
+export function ConfirmAction({ label, labelIcon, confirmLabel, confirmIcon, keepLabel, keepIcon, quiet, pending, onConfirm, children }: ConfirmActionProps) {
   const [asking, setAsking] = useState(false);
   if (!asking) {
-    return <Button variant="danger" icon={labelIcon} label={label} disabled={pending} onClick={() => setAsking(true)} />;
+    return <Button variant={quiet ? "secondary" : "danger"} icon={labelIcon} label={label} disabled={pending} onClick={() => setAsking(true)} />;
   }
   return (
     <div className="admin-confirm" role="group" aria-label={label}>

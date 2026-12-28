@@ -18,8 +18,15 @@ export type PermissionKey =
 
 export interface RoleName { key: string; name: string }
 
+interface AdminProfile {
+  /** Null when they haven't set one. */
+  name: string | null;
+  /** Changes with the picture. Null when there is none. */
+  avatarVersion: number | null;
+}
+
 export interface AdminSession {
-  user: { id: string; email: string; roles: RoleName[] };
+  user: { id: string; email: string; roles: RoleName[] } & AdminProfile;
   permissions: string[];
 }
 
@@ -56,7 +63,7 @@ export interface Application {
   handledAt: string | null;
 }
 
-export interface AdminUser {
+export interface AdminUser extends AdminProfile {
   id: string;
   email: string;
   disabledAt: string | null;
@@ -78,6 +85,8 @@ export interface AuditLog {
   id: string;
   actorId: string | null;
   actorEmail: string | null;
+  actorName: string | null;
+  actorAvatarVersion: number | null;
   action: string;
   targetType: string;
   targetId: string | null;

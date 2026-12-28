@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTableSearch } from "@/hooks/useTableSearch";
-import { matches } from "@/lib/admin/format";
+import { avatarUrl, matches } from "@/lib/admin/format";
 import type { AdminUser, AuditLog, Role } from "@/lib/admin/types";
 import { Avatar } from "../ui/Avatar";
 import { Button } from "../ui/Button";
@@ -33,7 +33,7 @@ export function UsersTable({ users, roles, logs, currentUserId, canCreate, canUp
   const { query, setQuery, inputRef, clear } = useTableSearch();
   const [opened, setOpened] = useState<AdminUser | "new" | null>(null);
   const [notice, setNotice] = useState("");
-  const shown = users.filter((user) => matches(query, user.email, ...user.roles.map((role) => role.name)));
+  const shown = users.filter((user) => matches(query, user.name, user.email, ...user.roles.map((role) => role.name)));
   const open = (target: AdminUser | "new") => {
     setNotice("");
     setOpened(target);
@@ -47,7 +47,7 @@ export function UsersTable({ users, roles, logs, currentUserId, canCreate, canUp
     <>
       <div className="admin-toolbar">
         <TableSearch
-          label="Search email or role"
+          label="Search name, email or role"
           placeholder="For example, Super admin"
           value={query}
           inputRef={inputRef}
@@ -69,10 +69,11 @@ export function UsersTable({ users, roles, logs, currentUserId, canCreate, canUp
             <DataRow key={user.id}>
               <td>
                 <div className="admin-person">
-                  <Avatar email={user.email} />
+                  <Avatar name={user.name ?? user.email} src={avatarUrl(user.id, user.avatarVersion)} />
                   <span>
-                    <button type="button" className="admin-link" onClick={() => open(user)}>{user.email}</button>
+                    <button type="button" className="admin-link" onClick={() => open(user)}>{user.name ?? user.email}</button>
                     {user.id === currentUserId && <span className="muted"> (you)</span>}
+                    {user.name && <span className="admin-person-email muted">{user.email}</span>}
                   </span>
                 </div>
               </td>

@@ -36,7 +36,7 @@ export function AuditLogsView({ filters }: AuditLogsViewProps) {
         readList<AuditLog>(
           "/audit-logs",
           { q, from, to, cursor },
-          (log) => [log.actorEmail, humanize(log.action), humanize(log.targetType), log.targetId, JSON.stringify(log.meta)],
+          (log) => [log.actorName, log.actorEmail, humanize(log.action), humanize(log.targetType), log.targetId, JSON.stringify(log.meta)],
           signal,
           extraActive
             ? (log) => (!actor || log.actorEmail === actor) && (!action || log.action === action) && (!result || auditResult(log) === result)

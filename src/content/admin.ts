@@ -19,6 +19,9 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { label: "Audit logs", href: "/admin/audit-logs", icon: "audit", permission: "audit.read" },
 ];
 
+/** Opened from the account menu, so it is not in the sidebar. */
+export const PROFILE_PAGE = { label: "Your profile", href: "/admin/profile" };
+
 export const STATUS_LABELS: Record<BookingStatus | ApplicationStatus, string> = {
   NEW: "New",
   HANDLED: "Handled",
@@ -69,6 +72,7 @@ export const AUDIT_STYLES: Record<string, TileStyle> = {
   "admin.logout": { icon: "logout", tone: "off" },
   "user.created": { icon: "userPlus", tone: "done" },
   "user.updated": { icon: "userCog", tone: "new" },
+  "user.password_change_failed": { icon: "shieldAlert", tone: "failed" },
   "role.created": { icon: "shieldPlus", tone: "system" },
   "role.updated": { icon: "roles", tone: "new" },
   "role.deleted": { icon: "trash", tone: "failed" },
@@ -88,6 +92,9 @@ export const AUDIT_META_ICONS: Record<string, AdminIconName> = {
   to: "arrowRight",
   disabled: "userX",
   passwordChanged: "lock",
+  nameChanged: "pencil",
+  pictureChanged: "user",
+  pictureRemoved: "trash",
 };
 
 export const AUDIT_RESULTS = { succeeded: "Succeeded", failed: "Failed" } as const;

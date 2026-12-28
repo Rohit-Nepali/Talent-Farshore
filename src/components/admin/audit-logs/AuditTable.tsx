@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { auditResult, auditStyle } from "@/lib/admin/audit";
-import { humanize } from "@/lib/admin/format";
+import { avatarUrl, humanize } from "@/lib/admin/format";
 import type { AuditLog } from "@/lib/admin/types";
 import { Avatar } from "../ui/Avatar";
 import { DataRow } from "../ui/DataRow";
@@ -30,7 +30,12 @@ export function AuditTable({ logs }: { logs: AuditLog[] }) {
                 <button type="button" className="admin-link" onClick={() => setOpenLog(log)}>{humanize(log.action)}</button>
               </div>
             </td>
-            <td><div className="admin-person"><Avatar email={log.actorEmail} /><ActorName log={log} /></div></td>
+            <td>
+              <div className="admin-person">
+                <Avatar name={log.actorName ?? log.actorEmail} src={log.actorId && avatarUrl(log.actorId, log.actorAvatarVersion)} />
+                <ActorName log={log} />
+              </div>
+            </td>
             <td className="muted">{humanize(log.targetType)}</td>
             <td><ResultBadge result={auditResult(log)} /></td>
             <DateCell iso={log.createdAt} />

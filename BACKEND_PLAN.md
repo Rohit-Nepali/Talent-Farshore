@@ -96,7 +96,8 @@ databases). UUIDv7 ids, `timestamptz`, enums for status. Tables:
   body → 422.
 - `SpecialistApplication` — name, email, role, profileUrl, status
   (`NEW`/`HANDLED`), timestamps; same indexes as bookings.
-- `AdminUser` (email unique, argon2id hash, disabledAt) and `AdminSession`
+- `AdminUser` (email unique, argon2id hash, optional name, disabledAt), `AdminAvatar`
+  (small square JPEG, kept apart so session checks never load it) and `AdminSession`
   (hashed token unique, userId, expiresAt, lastSeenAt, userAgent).
 - `Role`, `Permission`, `RolePermission`, `UserRole`: roles are edited through
   the admin API; permissions mirror `server/src/authorization/permissions.ts` and
@@ -127,12 +128,16 @@ global filter. Cursor pagination on admin lists.
 | POST | `/api/v1/applications` | public, limited, `Idempotency-Key` | 201 `{id}`; 422 validation |
 | POST | `/api/v1/admin/auth/login` / `logout` | public / admin | Sets/revokes session cookie |
 | GET | `/api/v1/admin/auth/me`, `/admin/overview` | admin session | Current user; inbox counts |
+| PATCH | `/api/v1/admin/profile` | admin session | Own display name; blank clears it |
+| PUT/DELETE | `/api/v1/admin/profile/avatar` | admin session | Own picture: base64 JPEG, 60 KB limit |
+| POST | `/api/v1/admin/profile/password` | admin session, limited | Needs the current password (422 if wrong); signs out other sessions |
+| GET | `/api/v1/admin/users/:id/avatar` | admin session | The picture; privately cached by version |
 | GET | `/api/v1/admin/notifications` | admin session | Waiting and unread counts; polled every minute, never extends the session |
 | POST | `/api/v1/admin/notifications/read` | admin session | Marks groups read up to a time; own state only, not audited |
 | GET | `/api/v1/admin/bookings`, `/applications` | `*.read` | Inbox list (cursor + status filter) |
 | PATCH | `/api/v1/admin/bookings/:id`, `/applications/:id` | `*.update` | `HANDLED` |
 | POST | `/api/v1/admin/bookings/:id/cancel` | `bookings.cancel` | Cancels and frees the slot |
-| GET/POST/PATCH | `/api/v1/admin/users` | `users.*` | Accounts, roles, disable, password reset |
+| GET/POST/PATCH | `/api/v1/admin/users` | `users.*` | Accounts, roles, disable, reset of someone else's password |
 | GET/POST/PATCH/DELETE | `/api/v1/admin/roles` | `roles.read` / `roles.manage` | Custom roles; built-in roles are read-only |
 | GET | `/api/v1/admin/audit-logs` | `audit.read` | Audit log |
 | GET | `/health/live`, `/health/ready` | none | Liveness; readiness checks DB |
