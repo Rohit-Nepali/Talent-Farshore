@@ -39,7 +39,7 @@ site links to it. Create the first account with the server's `admin:create`
 script, then sign in at `/admin/login`.
 
 - `src/lib/admin/api.ts` reads the session on the server, `request.ts` reads data
-  and sends changes from the browser (Users so far; other sections still read
+  and sends changes from the browser (Users and Roles so far; other sections still read
   through `api.ts`), and `types.ts` mirrors the API's responses
 - `src/components/admin/<section>/`: one folder per page, plus `layout` and `ui`
 - `src/content/admin.ts`: navigation and labels

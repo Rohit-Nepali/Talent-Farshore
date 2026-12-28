@@ -12,9 +12,10 @@ interface RoleCardsProps {
   /** Null when this admin may not read users. */
   users: AdminUser[] | null;
   canManage: boolean;
+  reload: () => Promise<void>;
 }
 
-export function RoleCards({ roles, users, canManage }: RoleCardsProps) {
+export function RoleCards({ roles, users, canManage, reload }: RoleCardsProps) {
   const [open, setOpen] = useState<Role | "new" | null>(null);
   const [notice, setNotice] = useState("");
   // The built-in super admin role always holds every permission the backend has.
@@ -46,6 +47,7 @@ export function RoleCards({ roles, users, canManage }: RoleCardsProps) {
           catalog={catalog}
           assigned={open === "new" || !users ? null : users.filter((user) => user.roles.some(({ key }) => key === open.key)).map(({ email }) => email)}
           editable={open === "new" ? canManage : canEdit(open)}
+          reload={reload}
           onDone={finish}
           onClose={() => setOpen(null)}
         />

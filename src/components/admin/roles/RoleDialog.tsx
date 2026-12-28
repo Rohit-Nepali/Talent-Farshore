@@ -21,12 +21,13 @@ interface RoleDialogProps {
   /** Emails of the users who have it, or null when this admin may not read users. */
   assigned: string[] | null;
   editable: boolean;
+  reload: () => Promise<void>;
   onDone: (message: string) => void;
   onClose: () => void;
 }
 
-export function RoleDialog({ role, catalog, assigned, editable, onDone, onClose }: RoleDialogProps) {
-  const { pending, error, run } = useAdminAction();
+export function RoleDialog({ role, catalog, assigned, editable, reload, onDone, onClose }: RoleDialogProps) {
+  const { pending, error, run } = useAdminAction(reload);
   const [key, setKey] = useState("");
   const [name, setName] = useState(role?.name ?? "");
   const [description, setDescription] = useState(role?.description ?? "");

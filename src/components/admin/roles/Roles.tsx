@@ -1,19 +1,10 @@
-import { ROLE_STYLES } from "@/content/admin";
-import { adminGet, can, getSession } from "@/lib/admin/api";
-import type { AdminUser, Role } from "@/lib/admin/types";
+import { can, getSession } from "@/lib/admin/api";
 import { AccessDenied } from "../ui/AccessDenied";
-import { RoleCards } from "./RoleCards";
+import { RolesView } from "./RolesView";
 
-const BUILT_IN = Object.keys(ROLE_STYLES);
-const rank = ({ key }: Role) => (BUILT_IN.includes(key) ? BUILT_IN.indexOf(key) : BUILT_IN.length);
-
+/** Checks access here; the browser reads the roles. */
 export async function Roles() {
   const session = await getSession();
   if (!can(session, "roles.read")) return <AccessDenied />;
-  const [{ items }, users] = await Promise.all([
-    adminGet<{ items: Role[] }>("/roles"),
-    can(session, "users.read") ? adminGet<{ items: AdminUser[] }>("/users") : null,
-  ]);
-  const sorted = [...items].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
-  return <RoleCards roles={sorted} users={users && users.items} canManage={can(session, "roles.manage")} />;
+  return <RolesView canReadUsers={can(session, "users.read")} canManage={can(session, "roles.manage")} />;
 }
