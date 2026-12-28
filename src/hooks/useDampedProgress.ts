@@ -16,7 +16,11 @@ const FRAME_MS = 1000 / 60;
  * Two easings in a row give the soft start and stop. Neither can pass its
  * target, so the result never leaves the range `measure` returns.
  */
-export function useDampedProgress(measure: () => number | null, instant = false): number {
+export function useDampedProgress(
+  measure: () => number | null,
+  instant = false,
+  settleMs: number = SCROLL_SETTLE_MS,
+): number {
   const [progress, setProgress] = useState(0);
   const read = useEffectEvent(measure);
   const isInstant = useEffectEvent(() => instant);
@@ -39,7 +43,7 @@ export function useDampedProgress(measure: () => number | null, instant = false)
         lead = at = want;
       } else {
         // By elapsed time, so it settles equally fast on every display.
-        const share = 1 - Math.exp(-elapsed / SCROLL_SETTLE_MS);
+        const share = 1 - Math.exp(-elapsed / settleMs);
         lead += (want - lead) * share;
         at += (lead - at) * share;
         if (Math.abs(want - lead) < SETTLED && Math.abs(want - at) < SETTLED) lead = at = want;
@@ -62,7 +66,7 @@ export function useDampedProgress(measure: () => number | null, instant = false)
       window.removeEventListener("scroll", request);
       window.removeEventListener("resize", request);
     };
-  }, []);
+  }, [settleMs]);
 
   return progress;
 }

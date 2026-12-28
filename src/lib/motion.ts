@@ -41,6 +41,8 @@ export const SERVICE_STACK = {
  * of .veil-gate (talent.css) sets how much scrolling that takes.
  */
 export const VEIL = {
+  /** Lighter than SCROLL_SETTLE_MS: more lag would cut into the time the title is readable. */
+  settleMs: 80,
   /** Where the talent section's top is when the veil is gone (viewport heights). Clears the 70px anchor offset. */
   endsAt: 0.2,
   /** Covers the card's content; finishes before `expand` does. */

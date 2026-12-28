@@ -2,7 +2,7 @@
 /* Continues the last card's background under the veil. The height sets the
    scroll distance (timing: VEIL in motion.ts); the overlap fills in behind the
    card's rounded corners. */
-.veil-gate { height: calc(80vh + 16px); margin-top: -16px; background: var(--navy); }
+.veil-gate { height: calc(120vh + 16px); margin-top: -16px; background: var(--navy); }
 /* The gate has to start where the card ends, or the page shows between them. */
 #services:has(+ .veil-gate) { padding-bottom: 0; }
 #services:has(+ .veil-gate) .service-card:last-child { margin-bottom: 0; }

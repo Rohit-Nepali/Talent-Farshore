@@ -1,9 +1,11 @@
 /* 100vh on screen + 90vh of scroll for each of the 3 steps. */
-.work { height: 450vh; padding: 0; }
+.work { height: 300vh; padding: 0; }
 .work-stick { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; align-items: center; padding-top: 60px; }
 .work-stick .wrap { display: grid; grid-template-columns: 1fr 1.5fr; gap: 40px; align-items: center; }
 .work h2 { font-size: 30px; margin-bottom: 18px; text-align: left; }
-.work-step { padding: 14px 0 14px 18px; border-left: 3px solid #8aa0b844; opacity: 0.4; transition: 0.4s; }
+.work-step { padding: 14px 0 14px 18px; border-left: 3px solid #8aa0b844; opacity: 0.4; transition:
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.6s ease; }
 .work-step.is-active { opacity: 1; border-color: var(--blue); }
 .work-scene { background: linear-gradient(#f8fbff, #edf4fc); border-radius: 4px; padding: 20px; box-shadow: 0 20px 50px #0c192b14; }
 .work-status { display: flex; justify-content: space-between; font-size: 12px; color: #475569; margin-bottom: 14px; }
