@@ -1,10 +1,10 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
+import { API_ORIGIN } from "../api-origin";
 import type { AdminSession, PermissionKey } from "./types";
 
 /** Reads the session on the server. Everything else goes through request.ts in the browser. */
-const API_ORIGIN = process.env.API_ORIGIN ?? "http://localhost:8000";
 const SESSION_COOKIE = "fs_admin_session";
 const TIMEOUT_MS = 10_000;
 

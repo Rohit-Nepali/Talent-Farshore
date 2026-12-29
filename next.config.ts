@@ -1,6 +1,5 @@
 import type { NextConfig } from "next";
-
-const API_ORIGIN = process.env.API_ORIGIN ?? "http://localhost:8000";
+import { API_ORIGIN } from "./src/lib/api-origin";
 
 const nextConfig: NextConfig = {
   // Same origin for the browser, so the API needs no CORS and its cookies just work.
