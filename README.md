@@ -51,7 +51,7 @@ Permissions only decide what the panel shows. The API checks every request.
 
 | Setting | Where | Value |
 | --- | --- | --- |
-| `API_ORIGIN` | this app, at build **and** run time | Address of the API, default `http://localhost:8000`. Never expose it to the browser |
+| `API_ORIGIN` | this app, at build **and** run time | Address of the API (`src/lib/api-origin.ts`). Default: `http://localhost:8000` in dev, `https://farshore-api.onrender.com` in production builds, so `npm run build && npm start` talks to the live API unless you set it. Never expose it to the browser |
 | `WEB_ORIGIN` | API | This site's exact origin, or sign-in and every change is refused |
 | `TRUST_PROXY_HOPS` | API | Must match the proxies in front of the API. At `0`, all admins share one rate limit because pages are loaded through this server |
 
