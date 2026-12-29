@@ -39,6 +39,7 @@ async function post(path: SubmitPath, { body, key }: Attempt): Promise<number> {
 
 export function failureMessage(status: number): string {
   if (status === 429) return "We’ve had several requests from your network. Please wait 10 minutes and try again.";
-  if (status === 0 || status >= 500) return "We couldn’t reach our server. Please try again.";
+  // Only the API's own validation statuses blame the answers; a 403/404 comes from whatever stands in front of it.
+  if (status !== 400 && status !== 422) return "We couldn’t reach our server. Please try again.";
   return "We couldn’t accept those details. Check every answer, especially your email address and any links, then try again.";
 }
